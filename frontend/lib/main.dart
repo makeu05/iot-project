@@ -10,8 +10,14 @@ import 'ecrans/ecran_accueil_patient.dart';
 import 'ecrans/ecran_accueil_medecin.dart';
 import 'ecrans/ecran_inscription.dart';
 import 'ecrans/ecran_ouverture.dart';
+import 'package:intl/intl.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await initializeDateFormatting('fr', null); // charge la locale FR
+  Intl.defaultLocale = 'fr';
+
   runApp(
     MultiProvider(
       providers: [

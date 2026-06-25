@@ -6,6 +6,8 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 import path from 'path';
 
+
+
 import { initSocket } from './socket/socket';
 
 // Routes
@@ -18,6 +20,10 @@ import alertsRoutes from './modules/alerts/alerts.routes';
 import messagesRoutes from './modules/messages/messages.routes';
 import appointmentsRoutes from './modules/appointments/appointments.routes';
 import watchRoutes from './modules/watch/watch.routes';
+import prescriptionsRoutes from './modules/prescriptions/prescriptions.routes';
+import recommendationsRoutes from './modules/recommendations/recommendations.routes';
+
+
 
 const app = express();
 const httpServer = http.createServer(app);
@@ -45,7 +51,8 @@ app.use('/api/alerts', alertsRoutes);
 app.use('/api/messages', messagesRoutes);
 app.use('/api/appointments', appointmentsRoutes);
 app.use('/api/watch', watchRoutes);
-
+app.use('/api/prescriptions', prescriptionsRoutes);
+  app.use('/api/recommendations', recommendationsRoutes);
 // Health check
 app.get('/health', (_req, res) => res.json({ status: 'ok', timestamp: new Date().toISOString() }));
 

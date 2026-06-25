@@ -5,10 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../constantes/constantes_app.dart';
 import '../fournisseurs/fournisseur_auth.dart';
+import '../modeles/mesure_vitale.dart';
+import '../services/service_vitales.dart';
 import 'ecran_statistiques.dart';
 import 'ecran_prevention.dart';
 import 'ecran_donnees_vitales.dart';
-import 'ecran_joindre_medecin.dart';
 import 'ecran_rapport.dart';
 import 'ecran_compte.dart';
 import 'ecran_liste_discussions.dart';
@@ -73,7 +74,27 @@ class _EcranAccueilPatientState extends State<EcranAccueilPatient> {
 }
 
 /// Corps de l'écran d'accueil patient
-class _AccueilBody extends StatelessWidget {
+class _AccueilBody extends StatefulWidget {
+  @override
+  State<_AccueilBody> createState() => _AccueilBodyState();
+}
+
+class _AccueilBodyState extends State<_AccueilBody> {
+  MesureVitale? _derniereMesure;
+
+  @override
+  void initState() {
+    super.initState();
+    _chargerVitaux();
+  }
+
+  Future<void> _chargerVitaux() async {
+    try {
+      final m = await ServiceVitales.derniere();
+      if (mounted) setState(() => _derniereMesure = m);
+    } catch (_) {}
+  }
+
   @override
   Widget build(BuildContext context) {
     final authProvider = Provider.of<FournisseurAuth>(context);
@@ -89,7 +110,13 @@ class _AccueilBody extends StatelessWidget {
             const SizedBox(height: 16),
             _buildCapteurCard(),
             const SizedBox(height: 16),
-            const CarteDonneesVitales(),
+            CarteDonneesVitales(
+              heartRate: _derniereMesure?.heartRate,
+              temperature: _derniereMesure?.temperature,
+              spO2: _derniereMesure?.spO2,
+              steps: _derniereMesure?.steps,
+              enDirect: _derniereMesure != null,
+            ),
             const SizedBox(height: 24),
             const Text(
               'Services',

@@ -71,6 +71,10 @@ model Patient {
   phone            String?
   photoUrl         String?
   address          String?
+  gender      String?   // "Homme" | "Femme" | "Autre"
+   bloodGroup  String?   // ex : "B+"
+   height      Float?    // cm
+   weight      Float?    // kg
   assignedDoctorId String?
   assignedDoctor   Doctor?  @relation("DoctorPatients", fields: [assignedDoctorId], references: [id])
 
@@ -78,6 +82,8 @@ model Patient {
   alerts         Alert[]
   medicalHistory MedicalHistory?
   appointments   Appointment[]
+  prescriptions Prescription[]
+  recommendations Recommendation[]
 
   @@map("patients")
 }
@@ -98,6 +104,8 @@ model Doctor {
 
   patients     Patient[]     @relation("DoctorPatients")
   appointments Appointment[]
+  prescriptions Prescription[]
+  recommendations Recommendation[]
 
   @@map("doctors")
 }
@@ -186,3 +194,48 @@ model Appointment {
 
   @@map("appointments")
 }
+model Prescription {
+  id           String   @id @default(uuid())
+  doctorId     String
+  doctor       Doctor   @relation(fields: [doctorId], references: [id])
+  patientId    String
+  patient      Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  diagnosis    String?
+  notes        String?
+  durationDays Int?
+  signature    String? // sceau d'intégrité HMAC-SHA256 (signature numérique)
+  pdfUrl       String?
+  items        PrescriptionItem[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("prescriptions")
+}
+
+model PrescriptionItem {
+  id             String       @id @default(uuid())
+  prescriptionId String
+  prescription   Prescription @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
+  medication     String
+  dosage         String? // ex : "500 mg"
+  frequency      String? // ex : "2 fois par jour"
+  duration       String? // ex : "7 jours"
+  instructions   String? // ex : "après le repas"
+
+  @@map("prescription_items")
+}
+
+model Recommendation {
+  id        String   @id @default(uuid())
+  doctorId  String
+  doctor    Doctor   @relation(fields: [doctorId], references: [id])
+  patientId String
+  patient   Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  alertId   String? // alerte à l'origine de la reco (facultatif)
+  message   String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+ 
+  @@map("recommendations")
+}
+

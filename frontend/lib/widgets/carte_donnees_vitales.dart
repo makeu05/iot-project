@@ -1,15 +1,31 @@
+// lib/widgets/carte_donnees_vitales.dart
+//
+// Affiche les constantes vitales. Désormais paramétrée : reçoit une mesure
+// réelle (ou null). Si null, affiche '--' au lieu de valeurs en dur.
+
 import 'package:flutter/material.dart';
 import '../constantes/constantes_app.dart';
 
-/// Widget pour afficher les cartes de données vitales réutilisables
 class CarteDonneesVitales extends StatelessWidget {
-  const CarteDonneesVitales({Key? key}) : super(key: key);
+  final double? heartRate;
+  final int? steps;
+  final double? temperature;
+  final double? spO2;
+  final bool enDirect;
+
+  const CarteDonneesVitales({
+    Key? key,
+    this.heartRate,
+    this.steps,
+    this.temperature,
+    this.spO2,
+    this.enDirect = false,
+  }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        // Titre de section + indicateur "En direct"
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -26,17 +42,21 @@ class CarteDonneesVitales extends StatelessWidget {
                 Container(
                   width: 8,
                   height: 8,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFF34A853),
+                  decoration: BoxDecoration(
+                    color: enDirect
+                        ? const Color(0xFF34A853)
+                        : Colors.grey.shade400,
                     shape: BoxShape.circle,
                   ),
                 ),
                 const SizedBox(width: 5),
-                const Text(
-                  'En direct',
+                Text(
+                  enDirect ? 'En direct' : 'Hors ligne',
                   style: TextStyle(
                     fontSize: 12,
-                    color: Color(0xFF34A853),
+                    color: enDirect
+                        ? const Color(0xFF34A853)
+                        : Colors.grey.shade500,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -45,7 +65,6 @@ class CarteDonneesVitales extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 12),
-        // BPM + Pas côte à côte
         Row(
           children: [
             Expanded(child: _buildCarteBPM()),
@@ -54,13 +73,27 @@ class CarteDonneesVitales extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 12),
-        // Température pleine largeur
-        _buildCarteTemperature(),
+        Row(
+          children: [
+            Expanded(child: _buildCarteTemperature()),
+            const SizedBox(width: 12),
+            Expanded(child: _buildCarteSpO2()),
+          ],
+        ),
       ],
     );
   }
 
+  // Statut FC aligné sur les seuils backend (utils/vitals.ts : 50–120).
+  ({String label, Color couleur}) _statutFc(double? fc) {
+    if (fc == null) return (label: '—', couleur: Colors.grey);
+    if (fc > 120) return (label: 'Élevé', couleur: const Color(0xFFE53935));
+    if (fc < 50) return (label: 'Bas', couleur: const Color(0xFFFB8C00));
+    return (label: 'Normal', couleur: const Color(0xFF34A853));
+  }
+
   Widget _buildCarteBPM() {
+    final statut = _statutFc(heartRate);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: _carteDecoration(),
@@ -71,30 +104,25 @@ class CarteDonneesVitales extends StatelessWidget {
             children: [
               _iconeVitale(Icons.favorite, const Color(0xFFE53935)),
               const SizedBox(width: 6),
-              const Text(
-                'Nbre BPM',
-                style: TextStyle(
-                  fontWeight: FontWeight.w500,
-                  fontSize: 13,
-                  color: ConstantesApp.couleurTexteClair,
-                ),
-              ),
+              const Text('Nbre BPM',
+                  style: TextStyle(
+                      fontWeight: FontWeight.w500,
+                      fontSize: 13,
+                      color: ConstantesApp.couleurTexteClair)),
             ],
           ),
           const SizedBox(height: 10),
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              const Text(
-                '72',
-                style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
-              ),
+              Text(heartRate != null ? heartRate!.round().toString() : '--',
+                  style: const TextStyle(
+                      fontSize: 28, fontWeight: FontWeight.bold)),
               const SizedBox(width: 8),
-              _badgeStatut('Normal', const Color(0xFF34A853)),
+              _badgeStatut(statut.label, statut.couleur),
             ],
           ),
           const SizedBox(height: 10),
-          // Mini courbe (sparkline statique — sera animée avec les données IoT)
           SizedBox(
             height: 28,
             child: CustomPaint(
@@ -118,43 +146,36 @@ class CarteDonneesVitales extends StatelessWidget {
             children: [
               _iconeVitale(Icons.directions_run, const Color(0xFF00ACC1)),
               const SizedBox(width: 6),
-              const Text(
-                'Pas journaliers',
-                style: TextStyle(
-                  fontWeight: FontWeight.w500,
-                  fontSize: 13,
-                  color: ConstantesApp.couleurTexteClair,
-                ),
-              ),
+              const Text('Pas journaliers',
+                  style: TextStyle(
+                      fontWeight: FontWeight.w500,
+                      fontSize: 13,
+                      color: ConstantesApp.couleurTexteClair)),
             ],
           ),
           const SizedBox(height: 10),
-          const Row(
+          Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(
-                '98',
-                style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
-              ),
-              Text(
-                'pas',
-                style: TextStyle(
-                  fontSize: 16,
-                  color: ConstantesApp.couleurTexteClair,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
+              Text(steps != null ? steps.toString() : '--',
+                  style: const TextStyle(
+                      fontSize: 28, fontWeight: FontWeight.bold)),
+              const SizedBox(width: 4),
+              const Text('pas',
+                  style: TextStyle(
+                      fontSize: 16,
+                      color: ConstantesApp.couleurTexteClair,
+                      fontWeight: FontWeight.w500)),
             ],
           ),
           const SizedBox(height: 10),
           ClipRRect(
             borderRadius: BorderRadius.circular(4),
             child: LinearProgressIndicator(
-              value: 0.98,
+              value: ((steps ?? 0) / 10000).clamp(0.0, 1.0),
               backgroundColor: const Color(0xFF00ACC1).withOpacity(0.15),
-              valueColor: const AlwaysStoppedAnimation<Color>(
-                Color(0xFF00ACC1),
-              ),
+              valueColor:
+                  const AlwaysStoppedAnimation<Color>(Color(0xFF00ACC1)),
               minHeight: 6,
             ),
           ),
@@ -166,29 +187,56 @@ class CarteDonneesVitales extends StatelessWidget {
 
   Widget _buildCarteTemperature() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      padding: const EdgeInsets.all(16),
       decoration: _carteDecoration(),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _iconeVitale(
-            Icons.thermostat,
-            const Color(0xFFFB8C00),
-            size: 20,
-            padding: 8,
+          Row(
+            children: [
+              _iconeVitale(Icons.thermostat, const Color(0xFFFB8C00)),
+              const SizedBox(width: 6),
+              const Text('Température',
+                  style: TextStyle(
+                      fontWeight: FontWeight.w500,
+                      fontSize: 13,
+                      color: ConstantesApp.couleurTexteClair)),
+            ],
           ),
-          const SizedBox(width: 14),
-          const Text(
-            'Température corporelle',
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
-              color: ConstantesApp.couleurTexteClair,
-            ),
+          const SizedBox(height: 10),
+          Text(
+            temperature != null
+                ? '${temperature!.toStringAsFixed(1)}°C'
+                : '--',
+            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
           ),
-          const Spacer(),
-          const Text(
-            '36.7°C',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCarteSpO2() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: _carteDecoration(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              _iconeVitale(Icons.air, const Color(0xFF3949AB)),
+              const SizedBox(width: 6),
+              const Text('SpO2',
+                  style: TextStyle(
+                      fontWeight: FontWeight.w500,
+                      fontSize: 13,
+                      color: ConstantesApp.couleurTexteClair)),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            spO2 != null ? '${spO2!.round()}%' : '--',
+            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
           ),
         ],
       ),
@@ -197,25 +245,20 @@ class CarteDonneesVitales extends StatelessWidget {
 
   // ─── Helpers ───────────────────────────────────────────────────────────────
 
-  static BoxDecoration _carteDecoration() {
-    return BoxDecoration(
-      borderRadius: BorderRadius.circular(16),
-      boxShadow: [
-        BoxShadow(
-          color: ConstantesApp.couleurOmbre.withOpacity(0.05),
-          blurRadius: 8,
-          offset: const Offset(0, 2),
-        ),
-      ],
-    );
-  }
+  static BoxDecoration _carteDecoration() => BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: ConstantesApp.couleurOmbre.withOpacity(0.05),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      );
 
-  static Widget _iconeVitale(
-    IconData icon,
-    Color color, {
-    double size = 16,
-    double padding = 6,
-  }) {
+  static Widget _iconeVitale(IconData icon, Color color,
+      {double size = 16, double padding = 6}) {
     return Container(
       padding: EdgeInsets.all(padding),
       decoration: BoxDecoration(
@@ -233,23 +276,15 @@ class CarteDonneesVitales extends StatelessWidget {
         color: color.withOpacity(0.1),
         borderRadius: BorderRadius.circular(6),
       ),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 11,
-          color: color,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
+      child: Text(label,
+          style: TextStyle(
+              fontSize: 11, color: color, fontWeight: FontWeight.w600)),
     );
   }
 }
 
-// ─── Sparkline statique (sera remplacée par des données IoT en temps réel) ──
-
 class _SparklinePainter extends CustomPainter {
   final Color color;
-
   const _SparklinePainter({required this.color});
 
   @override
@@ -261,18 +296,12 @@ class _SparklinePainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
 
-    // Points représentant un rythme cardiaque typique (statiques pour l'instant)
     const points = [0.5, 0.45, 0.55, 0.2, 0.9, 0.3, 0.6, 0.45, 0.5];
     final path = Path();
-
     for (int i = 0; i < points.length; i++) {
       final x = size.width * i / (points.length - 1);
       final y = size.height * (1 - points[i]);
-      if (i == 0) {
-        path.moveTo(x, y);
-      } else {
-        path.lineTo(x, y);
-      }
+      i == 0 ? path.moveTo(x, y) : path.lineTo(x, y);
     }
     canvas.drawPath(path, paint);
   }

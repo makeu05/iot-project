@@ -13,7 +13,7 @@ class ConstantesApp {
 
   // Web/Desktop → localhost | Android emulator → 10.0.2.2
   static String get urlApi =>
-      kIsWeb ? 'http://localhost:3000/api' : 'http://10.0.2.2:3000/api';
+      kIsWeb ? 'http://localhost:3000/api' : 'http://192.168.1.106:3000/api';
 
   static const String nomApp = 'CamerHealth';
   static const String messageBienvenue = 'Bienvenue !';

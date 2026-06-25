@@ -1,5 +1,4 @@
 import 'specialisation.dart';
-import 'package:collection/collection.dart';
 
 class Medecin {
   final String id;

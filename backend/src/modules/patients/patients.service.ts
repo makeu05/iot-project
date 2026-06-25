@@ -33,6 +33,10 @@ export class PatientsService {
       address?: string;
       dateOfBirth?: string;
       photoUrl?: string;
+      gender?: string;
+      bloodGroup?: string;
+      height?: number;
+      weight?: number;
     }
   ) {
     const patient = await prisma.patient.findFirst({ where: { userId } });

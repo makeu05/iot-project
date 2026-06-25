@@ -57,4 +57,11 @@ class ServiceApi {
         .timeout(const Duration(seconds: 15));
     return jsonDecode(response.body) as Map<String, dynamic>;
   }
+  static Future<Map<String, dynamic>> patch(String path, [Map<String, dynamic>? body]) async {
+  final response = await http
+      .patch(Uri.parse('${ConstantesApp.urlApi}$path'),
+          headers: _headers, body: jsonEncode(body ?? {}))
+      .timeout(const Duration(seconds: 15));
+  return jsonDecode(response.body) as Map<String, dynamic>;
+}
 }

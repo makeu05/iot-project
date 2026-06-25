@@ -73,3 +73,16 @@ export const getVitalStats = async (req: Request, res: Response): Promise<void> 
     sendError(res, (error as Error).message, 500);
   }
 };
+
+export const getVitalReport = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const id = await resolvePatientId(req.user!.userId);
+    if (!id) { sendError(res, 'Patient introuvable', 404); return; }
+    const days = Number(req.query.days) || 7;
+    const filePath = await vitalSignsService.generateReport(id, days);
+    const baseUrl = process.env.BASE_URL || `http://localhost:${process.env.PORT || 3000}`;
+    sendSuccess(res, { url: `${baseUrl}${filePath}` }, 'Rapport généré');
+  } catch (error) {
+    sendError(res, (error as Error).message, 500);
+  }
+};

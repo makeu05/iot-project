@@ -1,230 +1,333 @@
+// lib/ecrans/ecran_profil_patient.dart
+//
+// Dossier patient — VUE MÉDECIN. Charge les vraies données (/patients/:id),
+// les dernières constantes, les antécédents et les ordonnances du patient.
+// Permet de créer une ordonnance (UC16).
+
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import '../constantes/constantes_app.dart';
-import '../modeles/patient.dart';
+import '../modeles/patient_api.dart';
+import '../modeles/ordonnance.dart';
+import '../services/service_medecin.dart';
+import '../services/service_ordonnances.dart';
+import 'ecran_creer_ordonnance.dart';
+import 'ecran_detail_ordonnance.dart';
 
-class EcranProfilPatient extends StatelessWidget {
-  final Patient patient;
+class EcranProfilPatient extends StatefulWidget {
+  final String patientId;
+  final String nomComplet;
 
-  const EcranProfilPatient({super.key, required this.patient});
+  const EcranProfilPatient({
+    super.key,
+    required this.patientId,
+    required this.nomComplet,
+  });
+
+  @override
+  State<EcranProfilPatient> createState() => _EcranProfilPatientState();
+}
+
+class _EcranProfilPatientState extends State<EcranProfilPatient> {
+  PatientApi? _patient;
+  List<Ordonnance> _ordonnances = [];
+  bool _chargement = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _charger();
+  }
+
+  Future<void> _charger() async {
+    setState(() => _chargement = true);
+    try {
+      final results = await Future.wait([
+        ServiceMedecin.detailPatient(widget.patientId),
+        ServiceOrdonnances.ordonnancesPatient(widget.patientId),
+      ]);
+      if (mounted) {
+        setState(() {
+          _patient = results[0] as PatientApi?;
+          _ordonnances = results[1] as List<Ordonnance>;
+        });
+      }
+    } catch (_) {
+      // affichera l'état vide
+    } finally {
+      if (mounted) setState(() => _chargement = false);
+    }
+  }
+
+  Future<void> _creerOrdonnance() async {
+    final cree = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => EcranCreerOrdonnance(
+          patientId: widget.patientId,
+          patientNom: _patient?.nomComplet ?? widget.nomComplet,
+        ),
+      ),
+    );
+    if (cree == true) _charger();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final estSombre = theme.brightness == Brightness.dark;
-
+    final p = _patient;
     return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text('Profil du Patient'),
-        backgroundColor: estSombre ? theme.appBarTheme.backgroundColor : ConstantesApp.couleurPrimaire,
+        title: const Text('Dossier patient'),
+        backgroundColor: ConstantesApp.couleurPrimaire,
         foregroundColor: Colors.white,
-        elevation: 0,
       ),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            // Header avec image et nom
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 30),
-              decoration: BoxDecoration(
-                color: estSombre ? theme.appBarTheme.backgroundColor : ConstantesApp.couleurPrimaire,
-                borderRadius: const BorderRadius.only(
-                  bottomLeft: Radius.circular(30),
-                  bottomRight: Radius.circular(30),
-                ),
-              ),
-              child: Column(
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _chargement ? null : _creerOrdonnance,
+        backgroundColor: ConstantesApp.couleurPrimaire,
+        icon: const Icon(Icons.note_add, color: Colors.white),
+        label: const Text('Nouvelle ordonnance',
+            style: TextStyle(color: Colors.white)),
+      ),
+      body: _chargement
+          ? const Center(child: CircularProgressIndicator())
+          : RefreshIndicator(
+              onRefresh: _charger,
+              child: ListView(
+                padding: const EdgeInsets.only(bottom: 90),
                 children: [
-                  Container(
-                    width: 120,
-                    height: 120,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 4),
-                      image: const DecorationImage(
-                        image: NetworkImage("https://placehold.co/120x120/1A73E8/FFFFFF?text=Patient"),
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    patient.nom,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  Text(
-                    'Patient #${patient.id}',
-                    style: TextStyle(
-                      color: Colors.white.withOpacity(0.8),
-                      fontSize: 14,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            
-            Padding(
-              padding: const EdgeInsets.all(20.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Section Constantes Vitales
-                  Text(
-                    'Constantes Vitales',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: theme.textTheme.titleLarge?.color,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      _buildVitalCard(context, Icons.favorite, '${patient.frequenceCardiaque}', 'BPM', Colors.red),
-                      _buildVitalCard(context, Icons.directions_run, '${patient.nombrePas}', 'Pas', Colors.cyan),
-                      _buildVitalCard(context, Icons.thermostat, '${patient.temperature}', '°C', Colors.orange),
-                    ],
-                  ),
-                  
-                  const SizedBox(height: 30),
-                  
-                  // Section Informations de base
-                  Text(
-                    'Informations de base',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: theme.textTheme.titleLarge?.color,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: theme.cardColor,
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: estSombre ? [] : [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.05),
-                          blurRadius: 10,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
+                  _entete(p),
+                  Padding(
+                    padding: const EdgeInsets.all(20),
                     child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _buildInfoRow(context, Icons.bloodtype, 'Groupe Sanguin', 'B positif', Colors.red),
-                        const Divider(height: 24),
-                        _buildInfoRow(context, Icons.warning, 'Allergies', 'Pénicilline, Arachides', Colors.orange),
-                        const Divider(height: 24),
-                        Row(
-                          children: [
-                            Expanded(child: _buildInfoRow(context, Icons.person, 'Genre', 'Homme', Colors.blue)),
-                            const VerticalDivider(),
-                            Expanded(child: _buildInfoRow(context, Icons.calendar_today, 'Âge', '24 ans', Colors.green)),
-                          ],
-                        ),
-                        const Divider(height: 24),
-                        Row(
-                          children: [
-                            Expanded(child: _buildInfoRow(context, Icons.height, 'Taille', '1m75', Colors.purple)),
-                            const VerticalDivider(),
-                            Expanded(child: _buildInfoRow(context, Icons.monitor_weight, 'Poids', '70 Kg', Colors.brown)),
-                          ],
-                        ),
+                        _titre('Dernières constantes'),
+                        const SizedBox(height: 12),
+                        _constantes(p),
+                        const SizedBox(height: 24),
+                        _titre('Informations'),
+                        const SizedBox(height: 12),
+                        _infos(p),
+                        const SizedBox(height: 24),
+                        _titre('Antécédents médicaux'),
+                        const SizedBox(height: 12),
+                        _antecedents(p?.historique),
+                        const SizedBox(height: 24),
+                        _titre('Ordonnances (${_ordonnances.length})'),
+                        const SizedBox(height: 8),
+                        _listeOrdonnances(),
                       ],
                     ),
                   ),
                 ],
               ),
             ),
-          ],
-        ),
+    );
+  }
+
+  Widget _entete(PatientApi? p) {
+    final nom = p?.nomComplet ?? widget.nomComplet;
+    final sous = [
+      if (p?.age != null) '${p!.age} ans',
+      if (p?.gender != null) p!.gender,
+    ].whereType<String>().join(' • ');
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 28),
+      decoration: const BoxDecoration(
+        color: ConstantesApp.couleurPrimaire,
+        borderRadius:
+            BorderRadius.vertical(bottom: Radius.circular(28)),
+      ),
+      child: Column(
+        children: [
+          CircleAvatar(
+            radius: 46,
+            backgroundColor: Colors.white,
+            child: Text(
+              nom.isNotEmpty ? nom[0].toUpperCase() : '?',
+              style: const TextStyle(
+                  fontSize: 36,
+                  fontWeight: FontWeight.bold,
+                  color: ConstantesApp.couleurPrimaire),
+            ),
+          ),
+          const SizedBox(height: 14),
+          Text(nom,
+              style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold)),
+          if (sous.isNotEmpty)
+            Text(sous,
+                style: TextStyle(color: Colors.white.withOpacity(0.85))),
+        ],
       ),
     );
   }
 
-  Widget _buildVitalCard(BuildContext context, IconData icon, String value, String unit, Color color) {
-    final theme = Theme.of(context);
+  Widget _constantes(PatientApi? p) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        _vital(Icons.favorite, p?.heartRate?.round().toString() ?? '--', 'BPM',
+            const Color(0xFFE53935)),
+        _vital(Icons.thermostat,
+            p?.temperature != null ? p!.temperature!.toStringAsFixed(1) : '--',
+            '°C', const Color(0xFFFB8C00)),
+        _vital(Icons.air, p?.spO2?.round().toString() ?? '--', 'SpO2',
+            const Color(0xFF3949AB)),
+      ],
+    );
+  }
+
+  Widget _infos(PatientApi? p) {
+    return _carte(Column(
+      children: [
+        _ligne(Icons.bloodtype, 'Groupe sanguin', p?.bloodGroup ?? '—',
+            Colors.red),
+        const Divider(height: 22),
+        Row(children: [
+          Expanded(
+              child: _ligne(Icons.height, 'Taille',
+                  p?.height != null ? '${p!.height!.round()} cm' : '—',
+                  Colors.purple)),
+          Expanded(
+              child: _ligne(Icons.monitor_weight, 'Poids',
+                  p?.weight != null ? '${p!.weight!.round()} kg' : '—',
+                  Colors.brown)),
+        ]),
+        const Divider(height: 22),
+        _ligne(Icons.phone, 'Téléphone', p?.phone ?? '—', Colors.green),
+      ],
+    ));
+  }
+
+  Widget _antecedents(HistoriqueMedical? h) {
+    if (h == null) {
+      return _carte(const Text('Aucun antécédent renseigné',
+          style: TextStyle(color: ConstantesApp.couleurTexteClair)));
+    }
+    final lignes = <Widget>[
+      _ligne(Icons.warning, 'Allergies', h.allergies ?? '—', Colors.orange),
+      _ligne(Icons.healing, 'Maladies chroniques',
+          h.maladiesChroniques ?? '—', Colors.redAccent),
+      _ligne(Icons.medication, 'Médicaments', h.medicaments ?? '—',
+          Colors.teal),
+    ];
+    return _carte(Column(
+      children: [
+        for (int i = 0; i < lignes.length; i++) ...[
+          if (i > 0) const Divider(height: 22),
+          lignes[i],
+        ],
+      ],
+    ));
+  }
+
+  Widget _listeOrdonnances() {
+    if (_ordonnances.isEmpty) {
+      return _carte(const Text('Aucune ordonnance',
+          style: TextStyle(color: ConstantesApp.couleurTexteClair)));
+    }
+    return Column(
+      children: _ordonnances.map((o) {
+        final date = DateFormat('dd MMM yyyy', 'fr').format(o.createdAt);
+        return Card(
+          child: ListTile(
+            leading: const Icon(Icons.description,
+                color: ConstantesApp.couleurPrimaire),
+            title: Text('$date • ${o.items.length} médicament(s)'),
+            subtitle: o.diagnosis != null ? Text(o.diagnosis!) : null,
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                  builder: (_) => EcranDetailOrdonnance(ordonnance: o)),
+            ),
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  // ─── Helpers UI ─────────────────────────────────────────────────────────
+
+  Widget _titre(String t) => Text(t,
+      style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold));
+
+  Widget _carte(Widget child) => Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+                color: Colors.black.withOpacity(0.05),
+                blurRadius: 8,
+                offset: const Offset(0, 2)),
+          ],
+        ),
+        child: child,
+      );
+
+  Widget _vital(IconData icon, String valeur, String unite, Color couleur) {
     return Container(
       width: 100,
       padding: const EdgeInsets.symmetric(vertical: 16),
       decoration: BoxDecoration(
-        color: theme.cardColor,
+        color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: theme.brightness == Brightness.dark ? [] : [
+        boxShadow: [
           BoxShadow(
-            color: color.withOpacity(0.1),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
+              color: couleur.withOpacity(0.1),
+              blurRadius: 8,
+              offset: const Offset(0, 2)),
         ],
       ),
       child: Column(
         children: [
-          Icon(icon, color: color, size: 28),
+          Icon(icon, color: couleur, size: 26),
           const SizedBox(height: 8),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: theme.textTheme.bodyLarge?.color,
-            ),
-          ),
-          Text(
-            unit,
-            style: TextStyle(
-              fontSize: 12,
-              color: theme.textTheme.bodySmall?.color,
-            ),
-          ),
+          Text(valeur,
+              style:
+                  const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+          Text(unite,
+              style: const TextStyle(
+                  fontSize: 12, color: ConstantesApp.couleurTexteClair)),
         ],
       ),
     );
   }
 
-  Widget _buildInfoRow(BuildContext context, IconData icon, String label, String value, Color iconColor) {
-    final theme = Theme.of(context);
+  Widget _ligne(IconData icon, String label, String valeur, Color couleur) {
     return Row(
       children: [
         Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: iconColor.withOpacity(0.1),
+            color: couleur.withOpacity(0.1),
             borderRadius: BorderRadius.circular(8),
           ),
-          child: Icon(icon, color: iconColor, size: 20),
+          child: Icon(icon, color: couleur, size: 18),
         ),
         const SizedBox(width: 12),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 12,
-                color: theme.textTheme.bodySmall?.color,
-              ),
-            ),
-            Text(
-              value,
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w600,
-                color: theme.textTheme.bodyLarge?.color,
-              ),
-            ),
-          ],
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label,
+                  style: const TextStyle(
+                      fontSize: 12,
+                      color: ConstantesApp.couleurTexteClair)),
+              Text(valeur,
+                  style: const TextStyle(
+                      fontSize: 15, fontWeight: FontWeight.w600)),
+            ],
+          ),
         ),
       ],
     );
   }
-
 }

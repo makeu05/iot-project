@@ -1,12 +1,18 @@
-import 'package:camerhealth/widgets/barre_navigation_medecin.dart';
+// lib/ecrans/ecran_accueil_medecin.dart
+//
+// Accueil MÉDECIN. Onglet "Mes patients" branché sur /doctors/me/patients.
+
 import 'package:flutter/material.dart';
 import '../constantes/constantes_app.dart';
-import '../modeles/patient.dart';
+import '../modeles/patient_api.dart';
+import '../services/service_medecin.dart';
+import '../widgets/barre_navigation_medecin.dart';
 import '../widgets/carte_patient.dart';
-import 'ecran_liste_discussions.dart';
-import 'ecran_statistiques.dart';
-import 'ecran_compte.dart';
+import 'ecran_alertes.dart';
 import 'ecran_profil_patient.dart';
+import 'ecran_statistiques.dart';
+import 'ecran_liste_discussions.dart';
+import 'ecran_compte.dart';
 
 class EcranAccueilMedecin extends StatefulWidget {
   const EcranAccueilMedecin({super.key});
@@ -17,115 +23,154 @@ class EcranAccueilMedecin extends StatefulWidget {
 
 class _EcranAccueilMedecinState extends State<EcranAccueilMedecin> {
   int _selectedIndex = 0;
+  late Future<List<PatientApi>> _futurPatients;
+  List<PatientApi> _patients = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _charger();
+  }
+
+  void _charger() {
+    _futurPatients = ServiceMedecin.mesPatients().then((p) {
+      _patients = p;
+      return p;
+    });
+  }
+
+  Future<void> _rafraichir() async {
+    setState(_charger);
+    await _futurPatients;
+  }
 
   void _onItemTapped(int index) {
-    setState(() {
-      _selectedIndex = index;
-    });
-    // Navigate if needed
-    switch (index) {
-      case 1:
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => const EcranStatistiques()),
-        );
-        break;
-      case 2:
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => const EcranListeDiscussions()),
-        );
-        break;
-      case 3:
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => const EcranCompte()),
-        );
-        break;
+    if (index == 0) {
+      setState(() => _selectedIndex = 0);
+      return;
+    }
+    setState(() => _selectedIndex = index);
+    final dest = switch (index) {
+      1 => const EcranStatistiques(),
+      2 => const EcranListeDiscussions(),
+      3 => const EcranCompte(),
+      _ => null,
+    };
+    if (dest != null) {
+      Navigator.push(context, MaterialPageRoute(builder: (_) => dest))
+          .then((_) => setState(() => _selectedIndex = 0));
     }
   }
 
-  Widget _getBodyWidget(int index) {
-    switch (index) {
-      case 0:
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+  void _ouvrirDossier(PatientApi p) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => EcranProfilPatient(
+          patientId: p.id,
+          nomComplet: p.nomComplet,
+        ),
+      ),
+    ).then((_) => _rafraichir());
+  }
+
+  Widget _ongletPatients() {
+    return RefreshIndicator(
+      onRefresh: _rafraichir,
+      child: FutureBuilder<List<PatientApi>>(
+        future: _futurPatients,
+        builder: (context, snap) {
+          if (snap.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snap.hasError) {
+            return _liste([
+              _message('Erreur : ${snap.error}'),
+            ]);
+          }
+          final patients = snap.data ?? [];
+          return _liste([
             const Padding(
-              padding: EdgeInsets.all(16),
-              child: Text(
-                'Mes patients',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-              ),
+              padding: EdgeInsets.fromLTRB(16, 16, 16, 4),
+              child: Text('Mes patients',
+                  style:
+                      TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
             ),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
-              child: Text(
-                'Patients enregistrés',
-                style: TextStyle(color: ConstantesApp.couleurTexteClair),
-              ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Text('${patients.length} patient(s) enregistré(s)',
+                  style: const TextStyle(
+                      color: ConstantesApp.couleurTexteClair)),
             ),
-            const SizedBox(height: 16),
-            Expanded(
-              child: ListView.builder(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                itemCount: Patient.patientsMock.length,
-                itemBuilder: (context, index) {
-                  final patient = Patient.patientsMock[index];
-                  return GestureDetector(
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) =>
-                              EcranProfilPatient(patient: patient),
-                        ),
-                      );
-                    },
-                    child: CartePatient(
-                      id: patient.id,
-                      nom: patient.nom.split(' ').last,
-                      prenom: patient.nom.split(' ').first,
-                      age: 30, // Valeur par défaut, à ajuster selon les besoins
-                    ),
-                  );
-                },
-              ),
-            ),
-          ],
-        );
-      case 1:
-        return const Center(child: Text('Statistiques'));
-      case 2:
-        return const Center(child: Text('Discussions'));
-      case 3:
-        return const Center(child: Text('Compte'));
-      default:
-        return const Center(child: Text('Accueil'));
-    }
+            const SizedBox(height: 8),
+            if (patients.isEmpty)
+              _message('Aucun patient assigné pour le moment')
+            else
+              ...patients.map((p) => CartePatient(
+                    id: p.id,
+                    nom: p.lastName,
+                    prenom: p.firstName,
+                    age: p.age ?? 0,
+                    photoUrl: _photo(p.photoUrl),
+                    alertes: p.alertesNonLues,
+                    onTap: () => _ouvrirDossier(p),
+                  )),
+            const SizedBox(height: 20),
+          ]);
+        },
+      ),
+    );
+  }
+
+  Widget _liste(List<Widget> children) => ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        children: children,
+      );
+
+  Widget _message(String txt) => Padding(
+        padding: const EdgeInsets.only(top: 100),
+        child: Center(
+          child: Text(txt,
+              style:
+                  const TextStyle(color: ConstantesApp.couleurTexteClair)),
+        ),
+      );
+
+  static String? _photo(String? url) {
+    if (url == null || url.isEmpty) return null;
+    if (url.startsWith('http')) return url;
+    final base = ConstantesApp.urlApi.replaceAll('/api', '');
+    return '$base$url';
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Image.asset('assets/logo.png', height: 40),
+        title: const Text('Mes patients'),
         backgroundColor: ConstantesApp.couleurPrimaire,
         foregroundColor: Colors.white,
         actions: [
           IconButton(
+            icon: const Icon(Icons.notifications_outlined),
+            tooltip: 'Alertes patients',
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const EcranAlertes(estMedecin: true),
+              ),
+            ).then((_) => _rafraichir()),
+          ),
+          IconButton(
             icon: const Icon(Icons.search),
-            onPressed: () {
-              showSearch(
-                context: context,
-                delegate: RecherchePatientDelegate(),
-              );
-            },
+            onPressed: () => showSearch(
+              context: context,
+              delegate: RecherchePatientDelegate(_patients, _ouvrirDossier),
+            ),
           ),
         ],
       ),
-
-      body: _getBodyWidget(_selectedIndex),
+      body: _ongletPatients(),
       bottomNavigationBar: BarreNavigationMedecin(
         selectedIndex: _selectedIndex,
         onItemTapped: _onItemTapped,
@@ -134,71 +179,43 @@ class _EcranAccueilMedecinState extends State<EcranAccueilMedecin> {
   }
 }
 
-class RecherchePatientDelegate extends SearchDelegate<Patient?> {
-  @override
-  List<Widget>? buildActions(BuildContext context) {
-    return [
-      IconButton(
-        icon: const Icon(Icons.clear),
-        onPressed: () {
-          query = '';
-        },
-      ),
-    ];
-  }
+class RecherchePatientDelegate extends SearchDelegate<PatientApi?> {
+  final List<PatientApi> patients;
+  final void Function(PatientApi) onOuvrir;
+  RecherchePatientDelegate(this.patients, this.onOuvrir);
 
   @override
-  Widget? buildLeading(BuildContext context) {
-    return IconButton(
-      icon: const Icon(Icons.arrow_back),
-      onPressed: () {
-        close(context, null);
-      },
-    );
-  }
+  List<Widget>? buildActions(BuildContext context) =>
+      [IconButton(icon: const Icon(Icons.clear), onPressed: () => query = '')];
 
   @override
-  Widget buildResults(BuildContext context) {
-    final resultats = Patient.patientsMock
-        .where((p) => p.nom.toLowerCase().contains(query.toLowerCase()))
+  Widget? buildLeading(BuildContext context) => IconButton(
+      icon: const Icon(Icons.arrow_back), onPressed: () => close(context, null));
+
+  @override
+  Widget buildResults(BuildContext context) => _resultats(context);
+
+  @override
+  Widget buildSuggestions(BuildContext context) => _resultats(context);
+
+  Widget _resultats(BuildContext context) {
+    final r = patients
+        .where((p) => p.nomComplet.toLowerCase().contains(query.toLowerCase()))
         .toList();
-
-    return _buildListeResultats(resultats);
-  }
-
-  @override
-  Widget buildSuggestions(BuildContext context) {
-    final suggestions = Patient.patientsMock
-        .where((p) => p.nom.toLowerCase().contains(query.toLowerCase()))
-        .toList();
-
-    return _buildListeResultats(suggestions);
-  }
-
-  Widget _buildListeResultats(List<Patient> resultats) {
-    if (resultats.isEmpty) {
-      return const Center(child: Text('Aucun patient trouvé'));
-    }
-
-    return ListView.builder(
-      itemCount: resultats.length,
-      itemBuilder: (context, index) {
-        final patient = resultats[index];
-        return ListTile(
+    if (r.isEmpty) return const Center(child: Text('Aucun patient trouvé'));
+    return Material(
+      child: ListView.builder(
+        itemCount: r.length,
+        itemBuilder: (_, i) => ListTile(
           leading: const CircleAvatar(child: Icon(Icons.person)),
-          title: Text(patient.nom),
-          subtitle: Text('ID: ${patient.id}'),
+          title: Text(r[i].nomComplet),
+          subtitle: Text(r[i].age != null ? '${r[i].age} ans' : ''),
           onTap: () {
-            close(context, patient);
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => EcranProfilPatient(patient: patient),
-              ),
-            );
+            close(context, r[i]);
+            onOuvrir(r[i]);
           },
-        );
-      },
+        ),
+      ),
     );
   }
 }
