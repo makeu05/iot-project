@@ -15,6 +15,7 @@ import 'ecran_creer_ordonnance.dart';
 import 'ecran_detail_ordonnance.dart';
 import '../services/service_ia.dart';
 import '../services/service_seuils.dart';
+import '../services/service_observance.dart';
 
 class EcranProfilPatient extends StatefulWidget {
   final String patientId;
@@ -150,6 +151,10 @@ class _EcranProfilPatientState extends State<EcranProfilPatient> {
                         _titre('Antécédents médicaux'),
                         const SizedBox(height: 12),
                         _antecedents(p?.historique),
+                        const SizedBox(height: 24),
+                        _titre('Observance médicamenteuse'),
+                        const SizedBox(height: 12),
+                        _observance(),
                         const SizedBox(height: 24),
                         _titre('Ordonnances (${_ordonnances.length})'),
                         const SizedBox(height: 8),
@@ -290,6 +295,44 @@ class _EcranProfilPatientState extends State<EcranProfilPatient> {
   }
 
   // ─── Helpers UI ─────────────────────────────────────────────────────────
+
+  Widget _observance() {
+    return _carte(
+      FutureBuilder<int?>(
+        future: ServiceObservance.adherencePatient(widget.patientId),
+        builder: (_, snap) {
+          if (snap.connectionState == ConnectionState.waiting) {
+            return const Text('Calcul en cours…',
+                style: TextStyle(color: ConstantesApp.couleurTexteClair));
+          }
+          final v = snap.data;
+          if (v == null) {
+            return const Text('Pas encore de données de prise',
+                style: TextStyle(color: ConstantesApp.couleurTexteClair));
+          }
+          final couleur = v >= 80
+              ? ConstantesApp.couleurSecondaire
+              : v >= 50
+                  ? ConstantesApp.couleurAlerte
+                  : ConstantesApp.couleurErreur;
+          return Row(
+            children: [
+              Icon(Icons.medication_liquid, color: couleur),
+              const SizedBox(width: 10),
+              Text('$v %',
+                  style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                      color: couleur)),
+              const SizedBox(width: 8),
+              const Text('de doses prises',
+                  style: TextStyle(color: ConstantesApp.couleurTexteClair)),
+            ],
+          );
+        },
+      ),
+    );
+  }
 
   Widget _titre(String t) => Text(t,
       style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold));

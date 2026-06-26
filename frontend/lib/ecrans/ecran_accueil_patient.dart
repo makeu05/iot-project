@@ -21,6 +21,8 @@ import 'ecran_rendez_vous.dart';
 import 'ecran_seuils.dart';
 import 'ecran_observance_patient.dart';
 import '../services/service_api.dart';
+import 'ecran_urgence_patient.dart';
+import 'ecran_observance.dart';
 
 class EcranAccueilPatient extends StatefulWidget {
   const EcranAccueilPatient({super.key});
@@ -254,6 +256,24 @@ class _AccueilBodyState extends State<_AccueilBody> {
 
   Widget _buildServicesGrid(BuildContext context) {
     final services = [
+      _ServiceItem(
+  icon: Icons.medication,
+  label: 'Mon traitement',
+  color: const Color(0xFF26A69A),
+  onTap: () => Navigator.push(
+    context,
+    MaterialPageRoute(builder: (_) => const EcranObservance()),
+  ),
+),
+      _ServiceItem(
+  icon: Icons.sos,
+  label: 'Urgence (SOS)',
+  color: ConstantesApp.couleurErreur,
+  onTap: () => Navigator.push(
+    context,
+    MaterialPageRoute(builder: (_) => const EcranUrgencePatient()),
+  ),
+),
       _ServiceItem(
         icon: Icons.auto_awesome,
         label: 'Assistant santé',

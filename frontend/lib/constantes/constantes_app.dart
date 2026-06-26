@@ -12,15 +12,16 @@ class ConstantesApp {
   static const Color couleurOmbre = Color(0xFF000000);
 
   // Web/Desktop → localhost | Android/iOS → IP locale du PC
-  static String get urlApi {
-    if (kIsWeb) return 'http://localhost:3000/api';
-    if (defaultTargetPlatform == TargetPlatform.windows ||
-        defaultTargetPlatform == TargetPlatform.macOS ||
-        defaultTargetPlatform == TargetPlatform.linux) {
-      return 'http://localhost:3000/api';
-    }
-    return 'http://192.168.1.236:3000/api';
+static String get urlApi {
+  if (kIsWeb) return 'http://localhost:3000/api';
+  if (defaultTargetPlatform == TargetPlatform.windows ||
+      defaultTargetPlatform == TargetPlatform.macOS ||
+      defaultTargetPlatform == TargetPlatform.linux) {
+    return 'http://localhost:3000/api';
   }
+  const host = String.fromEnvironment('API_HOST', defaultValue: '192.168.1.106');
+  return 'http://$host:3000/api';
+}
 
   static const String nomApp = 'CamerHealth';
   static const String messageBienvenue = 'Bienvenue !';
