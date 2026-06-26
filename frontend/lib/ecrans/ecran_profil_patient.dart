@@ -13,6 +13,8 @@ import '../services/service_medecin.dart';
 import '../services/service_ordonnances.dart';
 import 'ecran_creer_ordonnance.dart';
 import 'ecran_detail_ordonnance.dart';
+import '../services/service_ia.dart';
+import '../services/service_seuils.dart';
 
 class EcranProfilPatient extends StatefulWidget {
   final String patientId;
@@ -72,6 +74,30 @@ class _EcranProfilPatientState extends State<EcranProfilPatient> {
     if (cree == true) _charger();
   }
 
+  Future<void> _modifierSeuils() async {
+    final maj = await showDialog<bool>(
+      context: context,
+      builder: (_) => _DialogueSeuils(patientId: widget.patientId),
+    );
+    if (maj == true && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Seuils mis à jour')),
+      );
+    }
+  }
+
+  void _syntheseIA() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (_) => _FeuilleSynthese(patientId: widget.patientId),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = _patient;
@@ -80,6 +106,18 @@ class _EcranProfilPatientState extends State<EcranProfilPatient> {
         title: const Text('Dossier patient'),
         backgroundColor: ConstantesApp.couleurPrimaire,
         foregroundColor: Colors.white,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.tune),
+            tooltip: "Seuils d'alerte",
+            onPressed: _chargement ? null : _modifierSeuils,
+          ),
+          IconButton(
+            icon: const Icon(Icons.auto_awesome),
+            tooltip: 'Synthèse IA',
+            onPressed: _chargement ? null : _syntheseIA,
+          ),
+        ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _chargement ? null : _creerOrdonnance,
@@ -326,6 +364,253 @@ class _EcranProfilPatientState extends State<EcranProfilPatient> {
                       fontSize: 15, fontWeight: FontWeight.w600)),
             ],
           ),
+        ),
+      ],
+    );
+  }
+}
+/// Feuille déroulante affichant la synthèse clinique générée par l'IA.
+class _FeuilleSynthese extends StatelessWidget {
+  final String patientId;
+  const _FeuilleSynthese({required this.patientId});
+
+  @override
+  Widget build(BuildContext context) {
+    return DraggableScrollableSheet(
+      expand: false,
+      initialChildSize: 0.6,
+      minChildSize: 0.3,
+      maxChildSize: 0.95,
+      builder: (context, scrollController) {
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade300,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: const [
+                  Icon(Icons.auto_awesome, color: Color(0xFF7E57C2)),
+                  SizedBox(width: 8),
+                  Expanded(
+                    child: Text('Synthèse clinique (IA)',
+                        style: TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.bold)),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Expanded(
+                child: FutureBuilder<String>(
+                  future: ServiceIa.synthesePatient(patientId),
+                  builder: (context, snap) {
+                    if (snap.connectionState == ConnectionState.waiting) {
+                      return const Center(
+                        child: Padding(
+                          padding: EdgeInsets.all(24),
+                          child: CircularProgressIndicator(),
+                        ),
+                      );
+                    }
+                    if (snap.hasError) {
+                      final msg = snap.error
+                          .toString()
+                          .replaceFirst('Exception: ', '');
+                      return Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Text(
+                            'Synthèse indisponible.\n\n$msg',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                                color: ConstantesApp.couleurTexteClair),
+                          ),
+                        ),
+                      );
+                    }
+                    return SingleChildScrollView(
+                      controller: scrollController,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            snap.data ?? '',
+                            style: const TextStyle(height: 1.4, fontSize: 14),
+                          ),
+                          const SizedBox(height: 16),
+                          Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color:
+                                  ConstantesApp.couleurAlerte.withOpacity(0.12),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: const Text(
+                              'Aide à la décision générée automatiquement. '
+                              'La responsabilité clinique reste celle du médecin.',
+                              style: TextStyle(
+                                  fontSize: 12,
+                                  color: ConstantesApp.couleurTexteFonce),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Dialogue médecin pour régler les seuils d'alerte personnalisés (UC28).
+class _DialogueSeuils extends StatefulWidget {
+  final String patientId;
+  const _DialogueSeuils({required this.patientId});
+
+  @override
+  State<_DialogueSeuils> createState() => _DialogueSeuilsState();
+}
+
+class _DialogueSeuilsState extends State<_DialogueSeuils> {
+  final _fcMin = TextEditingController();
+  final _fcMax = TextEditingController();
+  final _tempMax = TextEditingController();
+  final _spo2Min = TextEditingController();
+  bool _chargement = true;
+  bool _enregistrement = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _charger();
+  }
+
+  Future<void> _charger() async {
+    try {
+      final s = await ServiceSeuils.pourPatient(widget.patientId);
+      if (s != null) {
+        _fcMin.text = s.heartRateMin?.toStringAsFixed(0) ?? '';
+        _fcMax.text = s.heartRateMax?.toStringAsFixed(0) ?? '';
+        _tempMax.text = s.temperatureMax?.toStringAsFixed(1) ?? '';
+        _spo2Min.text = s.spO2Min?.toStringAsFixed(0) ?? '';
+      }
+    } catch (_) {
+      // on laisse les champs vides (= valeurs par défaut)
+    } finally {
+      if (mounted) setState(() => _chargement = false);
+    }
+  }
+
+  @override
+  void dispose() {
+    _fcMin.dispose();
+    _fcMax.dispose();
+    _tempMax.dispose();
+    _spo2Min.dispose();
+    super.dispose();
+  }
+
+  double? _parse(TextEditingController c) {
+    final t = c.text.trim().replaceAll(',', '.');
+    if (t.isEmpty) return null;
+    return double.tryParse(t);
+  }
+
+  Future<void> _enregistrer() async {
+    setState(() => _enregistrement = true);
+    try {
+      await ServiceSeuils.enregistrer(
+        patientId: widget.patientId,
+        heartRateMin: _parse(_fcMin),
+        heartRateMax: _parse(_fcMax),
+        temperatureMax: _parse(_tempMax),
+        spO2Min: _parse(_spo2Min),
+      );
+      if (mounted) Navigator.pop(context, true);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('$e'), backgroundColor: ConstantesApp.couleurErreur),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _enregistrement = false);
+    }
+  }
+
+  Widget _champ(TextEditingController c, String label, String defaut) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: TextField(
+        controller: c,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        decoration: InputDecoration(
+          labelText: label,
+          hintText: 'Défaut : $defaut',
+          border: const OutlineInputBorder(),
+          isDense: true,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text("Seuils d'alerte"),
+      content: _chargement
+          ? const SizedBox(
+              height: 80, child: Center(child: CircularProgressIndicator()))
+          : SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      'Laissez vide pour utiliser la valeur par défaut.',
+                      style: TextStyle(
+                          fontSize: 12,
+                          color: ConstantesApp.couleurTexteClair),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  _champ(_fcMin, 'FC min (bpm)', '50'),
+                  _champ(_fcMax, 'FC max (bpm)', '120'),
+                  _champ(_tempMax, 'Température max (°C)', '38.5'),
+                  _champ(_spo2Min, 'SpO2 min (%)', '94'),
+                ],
+              ),
+            ),
+      actions: [
+        TextButton(
+          onPressed:
+              _enregistrement ? null : () => Navigator.pop(context, false),
+          child: const Text('Annuler'),
+        ),
+        ElevatedButton(
+          onPressed: _enregistrement ? null : _enregistrer,
+          child: _enregistrement
+              ? const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2))
+              : const Text('Enregistrer'),
         ),
       ],
     );

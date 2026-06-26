@@ -57,6 +57,8 @@ export class PatientsService {
         user: true,
         assignedDoctor: { include: { user: true } },
         medicalHistory: true,
+        vitalSigns: { orderBy: { timestamp: 'desc' }, take: 1 },
+        alerts: { where: { isRead: false }, orderBy: { createdAt: 'desc' } },
       },
     });
     if (!patient) throw new Error('Patient introuvable');

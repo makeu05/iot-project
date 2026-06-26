@@ -5,17 +5,23 @@ import '../fournisseurs/fournisseur_auth.dart';
 import '../fournisseurs/fournisseur_theme.dart';
 import '../constantes/constantes_app.dart';
 import 'ecran_antecedents_medicaux.dart';
+import '../modeles/utilisateur.dart';
 
 class EcranCompte extends StatelessWidget {
-  const EcranCompte({super.key});
+  /// true quand l'écran est poussé en route (parcours médecin) : ajoute une
+  /// AppBar avec bouton retour. false quand il est intégré dans un onglet.
+  final bool enRoute;
+  const EcranCompte({super.key, this.enRoute = false});
 
   @override
   Widget build(BuildContext context) {
     final authProvider = Provider.of<FournisseurAuth>(context);
     final utilisateur = authProvider.utilisateurActuel;
     final themeProvider = Provider.of<FournisseurTheme>(context);
+    final estPatient =
+        authProvider.roleUtilisateur == RoleUtilisateur.patient;
 
-    return SafeArea(
+    final contenu = SafeArea(
       child: SingleChildScrollView(
         child: Column(
           children: [
@@ -95,18 +101,19 @@ class EcranCompte extends StatelessWidget {
               estToggleable: true,
               isActive: themeProvider.estModeSombre,
             ),
-            _buildElementMenu(
-              icone: Icons.medical_services_outlined,
-              titre: 'Modifier mes données médicaux',
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const EcranAntecedentsMedicaux(),
-                  ),
-                );
-              },
-            ),
+            if (estPatient)
+              _buildElementMenu(
+                icone: Icons.medical_services_outlined,
+                titre: 'Modifier mes données médicaux',
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const EcranAntecedentsMedicaux(),
+                    ),
+                  );
+                },
+              ),
             _buildElementMenu(
               icone: Icons.help_outline,
               titre: 'Aide',
@@ -147,6 +154,21 @@ class EcranCompte extends StatelessWidget {
           ],
         ),
       ),
+    );
+
+    if (enRoute) {
+      return Scaffold(
+        appBar: AppBar(
+          title: const Text('Compte'),
+          backgroundColor: ConstantesApp.couleurPrimaire,
+          foregroundColor: Colors.white,
+        ),
+        body: contenu,
+      );
+    }
+    return Material(
+      color: Theme.of(context).scaffoldBackgroundColor,
+      child: contenu,
     );
   }
 

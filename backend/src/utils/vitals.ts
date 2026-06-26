@@ -17,22 +17,41 @@ export interface AnomalyResult {
   message?: string;
 }
 
+/** Seuils personnalisés (par patient) qui remplacent les valeurs par défaut. */
+export interface ThresholdOverride {
+  heartRateMin?: number | null;
+  heartRateMax?: number | null;
+  temperatureMax?: number | null;
+  spO2Min?: number | null;
+}
+
 export const checkVitalAnomalies = (
   heartRate?: number | null,
   temperature?: number | null,
-  spO2?: number | null
+  spO2?: number | null,
+  custom?: ThresholdOverride | null
 ): AnomalyResult[] => {
   const anomalies: AnomalyResult[] = [];
 
+  // Seuils effectifs : personnalisés si fournis, sinon valeurs par défaut.
+  const t = {
+    heartRate: {
+      min: custom?.heartRateMin ?? THRESHOLDS.heartRate.min,
+      max: custom?.heartRateMax ?? THRESHOLDS.heartRate.max,
+    },
+    temperature: { max: custom?.temperatureMax ?? THRESHOLDS.temperature.max },
+    spO2: { min: custom?.spO2Min ?? THRESHOLDS.spO2.min },
+  };
+
   if (heartRate !== undefined && heartRate !== null) {
-    if (heartRate > THRESHOLDS.heartRate.max) {
+    if (heartRate > t.heartRate.max) {
       anomalies.push({
         hasAnomaly: true,
         type: 'ABNORMAL_HEART_RATE',
         severity: heartRate > 150 ? 'CRITICAL' : 'HIGH',
         message: `Fréquence cardiaque élevée : ${heartRate} bpm`,
       });
-    } else if (heartRate < THRESHOLDS.heartRate.min) {
+    } else if (heartRate < t.heartRate.min) {
       anomalies.push({
         hasAnomaly: true,
         type: 'ABNORMAL_HEART_RATE',
@@ -43,7 +62,7 @@ export const checkVitalAnomalies = (
   }
 
   if (temperature !== undefined && temperature !== null) {
-    if (temperature > THRESHOLDS.temperature.max) {
+    if (temperature > t.temperature.max) {
       anomalies.push({
         hasAnomaly: true,
         type: 'HIGH_TEMPERATURE',
@@ -54,7 +73,7 @@ export const checkVitalAnomalies = (
   }
 
   if (spO2 !== undefined && spO2 !== null) {
-    if (spO2 < THRESHOLDS.spO2.min) {
+    if (spO2 < t.spO2.min) {
       anomalies.push({
         hasAnomaly: true,
         type: 'LOW_SPO2',

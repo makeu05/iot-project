@@ -14,6 +14,8 @@ import 'ecran_rapport.dart';
 import 'ecran_compte.dart';
 import 'ecran_liste_discussions.dart';
 import 'ecran_liste_medecins.dart';
+import 'ecran_assistant_ia.dart';
+import 'ecran_mes_ordonnances.dart';
 
 class EcranAccueilPatient extends StatefulWidget {
   const EcranAccueilPatient({super.key});
@@ -248,6 +250,15 @@ class _AccueilBodyState extends State<_AccueilBody> {
   Widget _buildServicesGrid(BuildContext context) {
     final services = [
       _ServiceItem(
+        icon: Icons.auto_awesome,
+        label: 'Assistant santé',
+        color: const Color(0xFF7E57C2),
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const EcranAssistantIa()),
+        ),
+      ),
+      _ServiceItem(
         icon: Icons.assignment,
         label: 'Rapports',
         color: ConstantesApp.couleurPrimaire,
@@ -283,6 +294,15 @@ class _AccueilBodyState extends State<_AccueilBody> {
           MaterialPageRoute(builder: (_) => const EcranListeMedecins()),
         ),
       ),
+      _ServiceItem(
+  icon: Icons.receipt_long,
+  label: 'Ordonnances',
+  color: const Color(0xFF26A69A),
+  onTap: () => Navigator.push(
+    context,
+    MaterialPageRoute(builder: (_) => const EcranMesOrdonnances()),
+  ),
+),
     ];
 
     return GridView.count(

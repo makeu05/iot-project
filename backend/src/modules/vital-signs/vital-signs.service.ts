@@ -17,7 +17,10 @@ export class VitalSignsService {
   async create(patientId: string, dto: CreateVitalSignDto) {
     const patient = await prisma.patient.findUnique({
       where: { id: patientId },
-      include: { assignedDoctor: { select: { userId: true } } },
+      include: {
+        assignedDoctor: { select: { userId: true } },
+        threshold: true,
+      },
     });
     if (!patient) throw new Error('Patient introuvable');
  
@@ -34,8 +37,18 @@ export class VitalSignsService {
       },
     });
  
-    // Détection d'anomalies + création d'alertes
-    const anomalies = checkVitalAnomalies(dto.heartRate, dto.temperature, dto.spO2);
+    // Détection d'anomalies + création d'alertes (selon les seuils personnalisés du patient)
+    const anomalies = checkVitalAnomalies(
+      dto.heartRate,
+      dto.temperature,
+      dto.spO2,
+      patient.threshold ? {
+        heartRateMin: patient.threshold?.heartRateMin ?? null,
+        heartRateMax: patient.threshold?.heartRateMax ?? null,
+        temperatureMax: patient.threshold?.temperatureMax ?? null,
+        spO2Min: patient.threshold?.spO2Min ?? null,
+      } : null
+    );
     for (const anomaly of anomalies) {
       if (anomaly.hasAnomaly && anomaly.type) {
         const alert = await prisma.alert.create({

@@ -53,7 +53,7 @@ class _EcranAccueilMedecinState extends State<EcranAccueilMedecin> {
     final dest = switch (index) {
       1 => const EcranStatistiques(),
       2 => const EcranListeDiscussions(),
-      3 => const EcranCompte(),
+      3 => const EcranCompte(enRoute: true),
       _ => null,
     };
     if (dest != null) {
