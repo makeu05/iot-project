@@ -19,6 +19,7 @@ import 'ecran_mes_ordonnances.dart';
 import 'ecran_alertes.dart';
 import 'ecran_rendez_vous.dart';
 import 'ecran_seuils.dart';
+import 'ecran_observance_patient.dart';
 import '../services/service_api.dart';
 
 class EcranAccueilPatient extends StatefulWidget {
@@ -334,6 +335,15 @@ class _AccueilBodyState extends State<_AccueilBody> {
           MaterialPageRoute(builder: (_) => const EcranSeuils()),
         ),
       ),
+      _ServiceItem(
+        icon: Icons.medication_liquid,
+        label: 'Observance',
+        color: const Color(0xFF1976D2),
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const EcranObservancePatient()),
+        ),
+      ),
     ];
 
     return Column(
@@ -416,6 +426,8 @@ class _BoutonSos extends StatefulWidget {
 class _BoutonSosState extends State<_BoutonSos> {
   bool _envoi = false;
 
+  Future<String?> _obtenirPosition() async => null;
+
   Future<void> _declencherSos() async {
     final confirm = await showDialog<bool>(
       context: context,
@@ -442,10 +454,17 @@ class _BoutonSosState extends State<_BoutonSos> {
 
     setState(() => _envoi = true);
     try {
+      final coords = await _obtenirPosition();
+      final message = coords != null
+          ? 'Alerte SOS déclenchée par le patient. Position GPS : $coords'
+          : 'Alerte SOS déclenchée par le patient. (Position GPS indisponible)';
+
       final res = await ServiceApi.post('/alerts', {
         'type': 'GENERAL',
-        'message': 'Alerte SOS déclenchée par le patient.',
+        'message': message,
         'severity': 'CRITICAL',
+        if (coords != null) 'latitude': double.parse(coords.split(',')[0]),
+        if (coords != null) 'longitude': double.parse(coords.split(',')[1]),
       });
       if (!mounted) return;
       if (res['success'] == true) {

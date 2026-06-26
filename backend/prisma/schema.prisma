@@ -84,7 +84,9 @@ model Patient {
   appointments   Appointment[]
   prescriptions Prescription[]
   recommendations Recommendation[]
-  threshold      VitalThreshold?
+  threshold       VitalThreshold?
+  medicationPlans MedicationPlan[]
+  medicationLogs  MedicationLog[]
 
   @@map("patients")
 }
@@ -107,7 +109,8 @@ model Doctor {
   appointments Appointment[]
   prescriptions Prescription[]
   recommendations Recommendation[]
-  thresholds   VitalThreshold[]
+  thresholds      VitalThreshold[]
+  medicationPlans MedicationPlan[]
 
   @@map("doctors")
 }
@@ -241,6 +244,49 @@ model Recommendation {
   @@map("recommendations")
 }
 
+
+enum MedicationStatus {
+  TAKEN
+  MISSED
+  LATE
+}
+
+model MedicationPlan {
+  id             String   @id @default(uuid())
+  patientId      String
+  patient        Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  doctorId       String
+  doctor         Doctor   @relation(fields: [doctorId], references: [id])
+  medication     String
+  dosage         String?
+  frequency      String
+  scheduledTimes String[]
+  startDate      DateTime
+  endDate        DateTime?
+  instructions   String?
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  logs MedicationLog[]
+
+  @@map("medication_plans")
+}
+
+model MedicationLog {
+  id          String           @id @default(uuid())
+  planId      String
+  plan        MedicationPlan   @relation(fields: [planId], references: [id], onDelete: Cascade)
+  patientId   String
+  patient     Patient          @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  scheduledAt DateTime
+  takenAt     DateTime?
+  status      MedicationStatus
+  notes       String?
+  createdAt   DateTime         @default(now())
+
+  @@map("medication_logs")
+}
 
 model VitalThreshold {
   id             String   @id @default(uuid())

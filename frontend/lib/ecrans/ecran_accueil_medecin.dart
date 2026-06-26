@@ -13,6 +13,8 @@ import 'ecran_profil_patient.dart';
 import 'ecran_rendez_vous_medecin.dart';
 import 'ecran_liste_discussions.dart';
 import 'ecran_compte.dart';
+import 'ecran_observance_medecin.dart';
+import 'ecran_tableau_bord_medecin.dart';
 
 class EcranAccueilMedecin extends StatefulWidget {
   const EcranAccueilMedecin({super.key});
@@ -160,6 +162,22 @@ class _EcranAccueilMedecinState extends State<EcranAccueilMedecin> {
                 builder: (_) => const EcranAlertes(estMedecin: true),
               ),
             ).then((_) => _rafraichir()),
+          ),
+          IconButton(
+            icon: const Icon(Icons.dashboard),
+            tooltip: 'Tableau de bord',
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const EcranTableauBordMedecin()),
+            ),
+          ),
+          IconButton(
+            icon: const Icon(Icons.medication_liquid),
+            tooltip: 'Observance',
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const EcranObservanceMedecin()),
+            ),
           ),
           IconButton(
             icon: const Icon(Icons.search),

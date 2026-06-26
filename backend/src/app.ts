@@ -24,6 +24,7 @@ import prescriptionsRoutes from './modules/prescriptions/prescriptions.routes';
 import recommendationsRoutes from './modules/recommendations/recommendations.routes';
 import aiRoutes from './modules/ai/ai.routes';
 import thresholdsRoutes from './modules/thresholds/thresholds.routes';
+import observanceRoutes from './modules/observance/observance.routes';
 
 
 
@@ -57,6 +58,7 @@ app.use('/api/prescriptions', prescriptionsRoutes);
   app.use('/api/recommendations', recommendationsRoutes);
 app.use('/api/ai', aiRoutes);
 app.use('/api/thresholds', thresholdsRoutes);
+app.use('/api/observance', observanceRoutes);
 // Health check
 app.get('/health', (_req, res) => res.json({ status: 'ok', timestamp: new Date().toISOString() }));
 

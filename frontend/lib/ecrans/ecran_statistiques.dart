@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:fl_chart/fl_chart.dart';
 import '../constantes/constantes_app.dart';
 import '../modeles/mesure_vitale.dart';
 import '../services/service_vitales.dart';
@@ -26,7 +27,7 @@ class _EcranStatistiquesState extends State<EcranStatistiques> {
     setState(() => _chargement = true);
     final results = await Future.wait([
       ServiceVitales.statistiques(days: _jours),
-      ServiceVitales.historique(limit: 10),
+      ServiceVitales.historique(limit: 30),
     ]);
     if (mounted) {
       setState(() {
@@ -73,7 +74,16 @@ class _EcranStatistiquesState extends State<EcranStatistiques> {
                         unite: 'bpm',
                         cle: 'heartRate',
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 8),
+                      _buildGraphique(
+                        couleur: Colors.red,
+                        valeurs: _historique
+                            .where((m) => m.heartRate != null)
+                            .map((m) => m.heartRate!.toDouble())
+                            .toList(),
+                        unite: 'bpm',
+                      ),
+                      const SizedBox(height: 16),
                       _carteVitale(
                         titre: 'Température',
                         icone: Icons.thermostat,
@@ -81,7 +91,16 @@ class _EcranStatistiquesState extends State<EcranStatistiques> {
                         unite: '°C',
                         cle: 'temperature',
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 8),
+                      _buildGraphique(
+                        couleur: Colors.orange,
+                        valeurs: _historique
+                            .where((m) => m.temperature != null)
+                            .map((m) => m.temperature!)
+                            .toList(),
+                        unite: '°C',
+                      ),
+                      const SizedBox(height: 16),
                       _carteVitale(
                         titre: 'SpO₂',
                         icone: Icons.air,
@@ -89,7 +108,16 @@ class _EcranStatistiquesState extends State<EcranStatistiques> {
                         unite: '%',
                         cle: 'spO2',
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 8),
+                      _buildGraphique(
+                        couleur: Colors.blue,
+                        valeurs: _historique
+                            .where((m) => m.spO2 != null)
+                            .map((m) => m.spO2!)
+                            .toList(),
+                        unite: '%',
+                      ),
+                      const SizedBox(height: 16),
                       _carteVitale(
                         titre: 'Pas quotidiens',
                         icone: Icons.directions_walk,
@@ -116,6 +144,82 @@ class _EcranStatistiquesState extends State<EcranStatistiques> {
                 ),
               ),
             ),
+    );
+  }
+
+  Widget _buildGraphique({
+    required Color couleur,
+    required List<double> valeurs,
+    required String unite,
+  }) {
+    if (valeurs.isEmpty) return const SizedBox.shrink();
+
+    final spots = valeurs.reversed
+        .toList()
+        .asMap()
+        .entries
+        .map((e) => FlSpot(e.key.toDouble(), e.value))
+        .toList();
+
+    final minY = valeurs.reduce((a, b) => a < b ? a : b) - 1;
+    final maxY = valeurs.reduce((a, b) => a > b ? a : b) + 1;
+
+    return Container(
+      height: 120,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.grey.shade200),
+      ),
+      child: LineChart(
+        LineChartData(
+          minY: minY,
+          maxY: maxY,
+          gridData: FlGridData(
+            show: true,
+            drawVerticalLine: false,
+            getDrawingHorizontalLine: (_) =>
+                FlLine(color: Colors.grey.shade100, strokeWidth: 1),
+          ),
+          titlesData: FlTitlesData(
+            leftTitles: AxisTitles(
+              sideTitles: SideTitles(
+                showTitles: true,
+                reservedSize: 36,
+                getTitlesWidget: (v, _) => Text(
+                  v.toStringAsFixed(0),
+                  style: TextStyle(fontSize: 10, color: Colors.grey[500]),
+                ),
+              ),
+            ),
+            bottomTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+            topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+            rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          ),
+          borderData: FlBorderData(show: false),
+          lineBarsData: [
+            LineChartBarData(
+              spots: spots,
+              isCurved: true,
+              color: couleur,
+              barWidth: 2.5,
+              dotData: FlDotData(
+                show: spots.length <= 10,
+                getDotPainter: (_, _, _, _) => FlDotCirclePainter(
+                  radius: 3,
+                  color: couleur,
+                  strokeColor: Colors.white,
+                  strokeWidth: 1.5,
+                ),
+              ),
+              belowBarData: BarAreaData(
+                show: true,
+                color: couleur.withValues(alpha: 0.08),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
