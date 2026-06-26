@@ -15,6 +15,7 @@ import '../constantes/constantes_app.dart';
 import '../modeles/alerte.dart';
 import '../services/service_alertes.dart';
 import '../services/service_recommandations.dart';
+import '../services/service_ia.dart';
 
 class EcranAlertes extends StatefulWidget {
   final bool estMedecin;
@@ -50,27 +51,72 @@ class _EcranAlertesState extends State<EcranAlertes> {
     final ctrl = TextEditingController(
       text: 'Suite à votre alerte (${_libelleType(a.type)}), je vous recommande de ',
     );
+    bool chargementIA = false;
     final envoye = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Envoyer une recommandation'),
-        content: TextField(
-          controller: ctrl,
-          maxLines: 4,
-          autofocus: true,
-          decoration: const InputDecoration(
-            border: OutlineInputBorder(),
-            hintText: 'Votre recommandation au patient…',
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialog) => AlertDialog(
+          title: const Text('Envoyer une recommandation'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TextField(
+                controller: ctrl,
+                maxLines: 5,
+                autofocus: true,
+                decoration: const InputDecoration(
+                  border: OutlineInputBorder(),
+                  hintText: 'Votre recommandation au patient…',
+                ),
+              ),
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  icon: chargementIA
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.auto_awesome, color: Color(0xFF7E57C2)),
+                  label: Text(chargementIA ? 'Génération…' : 'Brouillon IA'),
+                  onPressed: chargementIA
+                      ? null
+                      : () async {
+                          setDialog(() => chargementIA = true);
+                          try {
+                            final brouillon =
+                                await ServiceIa.brouillonRecommandation(
+                              patientId: a.patientId,
+                              alertId: a.id,
+                            );
+                            ctrl.text = brouillon;
+                          } catch (_) {
+                            if (mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                    content: Text('Brouillon IA indisponible')),
+                              );
+                            }
+                          } finally {
+                            setDialog(() => chargementIA = false);
+                          }
+                        },
+                ),
+              ),
+            ],
           ),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('Annuler')),
+            ElevatedButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text('Envoyer')),
+          ],
         ),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Annuler')),
-          ElevatedButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Envoyer')),
-        ],
       ),
     );
 
