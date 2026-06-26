@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import '../constantes/constantes_app.dart';
 
 class BarreNavigationMedecin extends StatefulWidget {
@@ -21,8 +21,8 @@ class _BarreNavigationMedecinState extends State<BarreNavigationMedecin> {
     return NavigationBar(
       selectedIndex: widget.selectedIndex,
       elevation: 8,
-      shadowColor: Colors.black.withOpacity(0.08),
-      indicatorColor: ConstantesApp.couleurPrimaire.withOpacity(0.12),
+      shadowColor: Colors.black.withValues(alpha: 0.08),
+      indicatorColor: ConstantesApp.couleurPrimaire.withValues(alpha: 0.12),
       labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
       onDestinationSelected: widget.onItemTapped,
       destinations: const [
@@ -32,12 +32,12 @@ class _BarreNavigationMedecinState extends State<BarreNavigationMedecin> {
           label: 'Accueil',
         ),
         NavigationDestination(
-          icon: Icon(Icons.bar_chart_outlined),
+          icon: Icon(Icons.calendar_month_outlined),
           selectedIcon: Icon(
-            Icons.bar_chart,
+            Icons.calendar_month,
             color: ConstantesApp.couleurPrimaire,
           ),
-          label: 'Stats',
+          label: 'Rendez-vous',
         ),
         NavigationDestination(
           icon: Icon(Icons.chat_bubble_outline),

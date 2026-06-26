@@ -77,6 +77,7 @@ class _EcranModifierParametresState extends State<EcranModifierParametres> {
       _nouveauMdpController.text,
     );
 
+    if (!mounted) return;
     setState(() => _estEnChargement = false);
 
     if (success) {

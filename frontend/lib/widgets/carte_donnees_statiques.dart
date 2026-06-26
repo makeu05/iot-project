@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import '../constantes/constantes_app.dart';
 
 /// Widget pour afficher les cartes de données statiques
 class CarteDonneesStatiques extends StatelessWidget {
-  const CarteDonneesStatiques({Key? key}) : super(key: key);
+  const CarteDonneesStatiques({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -126,7 +126,7 @@ class CarteDonneesStatiques extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
       boxShadow: [
         BoxShadow(
-          color: ConstantesApp.couleurOmbre.withOpacity(0.1),
+          color: ConstantesApp.couleurOmbre.withValues(alpha: 0.1),
           blurRadius: 8,
           offset: const Offset(0, 2),
         ),
@@ -143,7 +143,7 @@ class CarteDonneesStatiques extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(padding),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Icon(icon, color: color, size: size),

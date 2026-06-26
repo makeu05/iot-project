@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 /// Écran affichant les conseils de prévention en santé
 
 class EcranPrevention extends StatelessWidget {
-  const EcranPrevention({Key? key}) : super(key: key);
+  const EcranPrevention({super.key});
 
   @override
   Widget build(BuildContext context) {

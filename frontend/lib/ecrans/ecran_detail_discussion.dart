@@ -1,4 +1,4 @@
-import 'dart:io';
+﻿import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:record/record.dart';
@@ -15,10 +15,10 @@ class EcranDetailDiscussion extends StatefulWidget {
   final String? nomContact;
 
   const EcranDetailDiscussion({
-    Key? key,
+    super.key,
     required this.discussionId,
     this.nomContact,
-  }) : super(key: key);
+  });
 
   @override
   State<EcranDetailDiscussion> createState() => _EcranDetailDiscussionState();
@@ -208,7 +208,7 @@ class _EcranDetailDiscussionState extends State<EcranDetailDiscussion> {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 5, offset: const Offset(0, -2))],
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 5, offset: const Offset(0, -2))],
       ),
       child: SafeArea(
         child: Row(

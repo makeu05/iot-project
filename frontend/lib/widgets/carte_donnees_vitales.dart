@@ -1,4 +1,4 @@
-// lib/widgets/carte_donnees_vitales.dart
+﻿// lib/widgets/carte_donnees_vitales.dart
 //
 // Affiche les constantes vitales. Désormais paramétrée : reçoit une mesure
 // réelle (ou null). Si null, affiche '--' au lieu de valeurs en dur.
@@ -14,13 +14,13 @@ class CarteDonneesVitales extends StatelessWidget {
   final bool enDirect;
 
   const CarteDonneesVitales({
-    Key? key,
+    super.key,
     this.heartRate,
     this.steps,
     this.temperature,
     this.spO2,
     this.enDirect = false,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -173,7 +173,7 @@ class CarteDonneesVitales extends StatelessWidget {
             borderRadius: BorderRadius.circular(4),
             child: LinearProgressIndicator(
               value: ((steps ?? 0) / 10000).clamp(0.0, 1.0),
-              backgroundColor: const Color(0xFF00ACC1).withOpacity(0.15),
+              backgroundColor: const Color(0xFF00ACC1).withValues(alpha: 0.15),
               valueColor:
                   const AlwaysStoppedAnimation<Color>(Color(0xFF00ACC1)),
               minHeight: 6,
@@ -250,7 +250,7 @@ class CarteDonneesVitales extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: ConstantesApp.couleurOmbre.withOpacity(0.05),
+            color: ConstantesApp.couleurOmbre.withValues(alpha: 0.05),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -262,7 +262,7 @@ class CarteDonneesVitales extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(padding),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Icon(icon, color: color, size: size),
@@ -273,7 +273,7 @@ class CarteDonneesVitales extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(label,

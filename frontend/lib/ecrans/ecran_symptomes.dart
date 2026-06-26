@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
+import '../services/service_api.dart';
 
 /// Écran pour signaler des symptômes
 
 class EcranSymptomes extends StatefulWidget {
-  const EcranSymptomes({Key? key}) : super(key: key);
+  const EcranSymptomes({super.key});
 
   @override
   State<EcranSymptomes> createState() => _EcranSympromesState();
@@ -12,6 +13,55 @@ class EcranSymptomes extends StatefulWidget {
 class _EcranSympromesState extends State<EcranSymptomes> {
   final TextEditingController _controllerDescription = TextEditingController();
   final List<String> _symptomesSelectionnes = [];
+  bool _envoi = false;
+
+  Future<void> _envoyerSymptomes() async {
+    if (_symptomesSelectionnes.isEmpty && _controllerDescription.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Veuillez sélectionner au moins un symptôme')),
+      );
+      return;
+    }
+    setState(() => _envoi = true);
+    try {
+      final desc = _controllerDescription.text.trim();
+      final liste = _symptomesSelectionnes.join(', ');
+      final message = [
+        if (liste.isNotEmpty) 'Symptômes : $liste',
+        if (desc.isNotEmpty) 'Description : $desc',
+      ].join(' — ');
+      final res = await ServiceApi.post('/alerts', {
+        'type': 'GENERAL',
+        'message': message,
+        'severity': 'MEDIUM',
+      });
+      if (!mounted) return;
+      if (res['success'] == true) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Symptômes envoyés. Votre médecin a été notifié.'),
+            backgroundColor: Colors.green,
+          ),
+        );
+        setState(() {
+          _symptomesSelectionnes.clear();
+          _controllerDescription.clear();
+        });
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(res['message'] ?? 'Erreur')),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Erreur réseau : $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _envoi = false);
+    }
+  }
 
   @override
   void dispose() {
@@ -65,10 +115,13 @@ class _EcranSympromesState extends State<EcranSymptomes> {
                 width: double.infinity,
                 height: 50,
                 child: ElevatedButton(
-                  onPressed: () {
-                    // TODO: Envoyer les symptômes
-                  },
-                  child: const Text('Envoyer'),
+                  onPressed: _envoi ? null : _envoyerSymptomes,
+                  child: _envoi
+                      ? const SizedBox(
+                          width: 20, height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                        )
+                      : const Text('Envoyer'),
                 ),
               ),
             ],

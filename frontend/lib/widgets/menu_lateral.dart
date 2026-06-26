@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 /// Widget pour le menu latéral de l'application
 
@@ -6,9 +6,9 @@ class MenuLateral extends StatelessWidget {
   final Function(String) onMenuItemSelected;
 
   const MenuLateral({
-    Key? key,
+    super.key,
     required this.onMenuItemSelected,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

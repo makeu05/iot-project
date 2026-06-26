@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import '../modeles/medecin.dart';
 
 class MedecinCard extends StatelessWidget {
@@ -6,10 +6,10 @@ class MedecinCard extends StatelessWidget {
   final VoidCallback? onTap;
 
   const MedecinCard({
-    Key? key,
+    super.key,
     required this.medecin,
     this.onTap,
-  }) : super(key: key);
+  });
 
   ImageProvider _getImageProvider(String? photoUrl) {
     if (photoUrl != null && photoUrl.startsWith('assets/')) {

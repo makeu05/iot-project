@@ -1,4 +1,4 @@
-// lib/ecrans/ecran_creer_ordonnance.dart
+﻿// lib/ecrans/ecran_creer_ordonnance.dart
 //
 // Écran MÉDECIN — création d'une ordonnance numérique (UC16).
 // À ouvrir depuis le dossier d'un patient :
@@ -16,10 +16,10 @@ class EcranCreerOrdonnance extends StatefulWidget {
   final String patientNom;
 
   const EcranCreerOrdonnance({
-    Key? key,
+    super.key,
     required this.patientId,
     required this.patientNom,
-  }) : super(key: key);
+  });
 
   @override
   State<EcranCreerOrdonnance> createState() => _EcranCreerOrdonnanceState();

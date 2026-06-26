@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import '../modeles/specialisation.dart';
 import 'ecran_medecins_par_categorie.dart';
 
 /// Écran pour joindre un médecin
 
 class EcranJoindreMedecin extends StatelessWidget {
-  const EcranJoindreMedecin({Key? key}) : super(key: key);
+  const EcranJoindreMedecin({super.key});
 
   @override
   Widget build(BuildContext context) {

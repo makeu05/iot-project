@@ -1,4 +1,4 @@
-// lib/ecrans/ecran_assistant_ia.dart
+﻿// lib/ecrans/ecran_assistant_ia.dart
 //
 // Assistant santé conversationnel (côté patient), propulsé par Gemini via le backend.
 
@@ -115,7 +115,7 @@ class _EcranAssistantIaState extends State<EcranAssistantIa> {
       decoration: BoxDecoration(
         color: Colors.white,
         boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.06), blurRadius: 6),
+          BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 6),
         ],
       ),
       child: SafeArea(
