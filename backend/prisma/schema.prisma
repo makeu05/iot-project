@@ -85,6 +85,9 @@ model Patient {
   prescriptions Prescription[]
   recommendations Recommendation[]
   threshold      VitalThreshold?
+  emergencyAlerts   EmergencyAlert[]
+  emergencyContacts EmergencyContact[]
+  medicationIntakes MedicationIntake[]
 
   @@map("patients")
 }
@@ -223,6 +226,7 @@ model PrescriptionItem {
   frequency      String? // ex : "2 fois par jour"
   duration       String? // ex : "7 jours"
   instructions   String? // ex : "après le repas"
+  intakes        MedicationIntake[]
 
   @@map("prescription_items")
 }
@@ -256,4 +260,61 @@ model VitalThreshold {
   updatedAt      DateTime @updatedAt
 
   @@map("vital_thresholds")
+}
+
+enum EmergencyType {
+  SOS
+  CRITICAL
+}
+
+enum EmergencyStatus {
+  OPEN
+  RESOLVED
+}
+
+model EmergencyAlert {
+  id         String          @id @default(uuid())
+  patientId  String
+  patient    Patient         @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  type       EmergencyType   @default(SOS)
+  latitude   Float?
+  longitude  Float?
+  message    String?
+  status     EmergencyStatus @default(OPEN)
+  createdAt  DateTime        @default(now())
+  resolvedAt DateTime?
+
+  @@map("emergency_alerts")
+}
+
+model EmergencyContact {
+  id        String   @id @default(uuid())
+  patientId String
+  patient   Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  name      String
+  phone     String
+  relation  String?
+  createdAt DateTime @default(now())
+
+  @@map("emergency_contacts")
+}
+enum IntakeStatus {
+  TAKEN
+  SKIPPED
+}
+
+model MedicationIntake {
+  id                 String           @id @default(uuid())
+  patientId          String
+  patient            Patient          @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  prescriptionItemId String
+  prescriptionItem   PrescriptionItem @relation(fields: [prescriptionItemId], references: [id], onDelete: Cascade)
+  scheduledDate      String           // "YYYY-MM-DD"
+  status             IntakeStatus     @default(TAKEN)
+  takenAt            DateTime?
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  @@unique([prescriptionItemId, scheduledDate])
+  @@map("medication_intakes")
 }

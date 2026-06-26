@@ -64,4 +64,10 @@ class ServiceApi {
       .timeout(const Duration(seconds: 15));
   return jsonDecode(response.body) as Map<String, dynamic>;
 }
+static Future<Map<String, dynamic>> delete(String path) async {
+  final response = await http
+      .delete(Uri.parse('${ConstantesApp.urlApi}$path'), headers: _headers)
+      .timeout(const Duration(seconds: 15));
+  return jsonDecode(response.body) as Map<String, dynamic>;
+}
 }

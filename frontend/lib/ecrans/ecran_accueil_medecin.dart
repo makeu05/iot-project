@@ -13,6 +13,7 @@ import 'ecran_profil_patient.dart';
 import 'ecran_rendez_vous_medecin.dart';
 import 'ecran_liste_discussions.dart';
 import 'ecran_compte.dart';
+import 'ecran_urgences_medecin.dart';
 
 class EcranAccueilMedecin extends StatefulWidget {
   const EcranAccueilMedecin({super.key});
@@ -151,6 +152,16 @@ class _EcranAccueilMedecinState extends State<EcranAccueilMedecin> {
         backgroundColor: ConstantesApp.couleurPrimaire,
         foregroundColor: Colors.white,
         actions: [
+          IconButton(
+            icon: const Icon(Icons.sos),
+            tooltip: 'Urgences',
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const EcranUrgencesMedecin(),
+              ),
+            ).then((_) => _rafraichir()),
+          ),
           IconButton(
             icon: const Icon(Icons.notifications_outlined),
             tooltip: 'Alertes patients',
