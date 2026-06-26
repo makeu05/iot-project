@@ -35,4 +35,17 @@ export class AlertsService {
   async markAllAsReadForPatient(patientId: string) {
     return prisma.alert.updateMany({ where: { patientId }, data: { isRead: true } });
   }
+
+  async createSos(patientUserId: string, message?: string) {
+    const patient = await prisma.patient.findFirst({ where: { userId: patientUserId } });
+    if (!patient) throw new Error('Patient introuvable');
+    return prisma.alert.create({
+      data: {
+        patientId: patient.id,
+        type: 'GENERAL',
+        message: message ?? 'Alerte SOS déclenchée par le patient.',
+        severity: 'CRITICAL',
+      },
+    });
+  }
 }

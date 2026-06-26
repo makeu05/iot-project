@@ -1,10 +1,12 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'package:flutter/material.dart';
 import '../constantes/constantes_app.dart';
 
 class EcranOuverture extends StatefulWidget {
+  const EcranOuverture({super.key});
+
   @override
-  _EcranOuvertureState createState() => _EcranOuvertureState();
+  State<EcranOuverture> createState() => _EcranOuvertureState();
 }
 
 class _EcranOuvertureState extends State<EcranOuverture> {
@@ -26,7 +28,7 @@ class _EcranOuvertureState extends State<EcranOuverture> {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xFFB3E5FC).withOpacity(0.3), // Violet clair en haut (30%)
+              Color(0xFFB3E5FC).withValues(alpha: 0.3), // Violet clair en haut (30%)
               Color(0xFF0D47A1), // Bleu en bas (70%)
             ],
             transform: GradientRotation(70 * 3.14159 / 180), // Inclinaison de 70 degrés
@@ -44,7 +46,7 @@ class _EcranOuvertureState extends State<EcranOuverture> {
               width: double.infinity,
               fit: BoxFit.cover,
               height: MediaQuery.of(context).size.height * 0.4,
-              //color: Colors.white.withOpacity(0.1),
+              //color: Colors.white.withValues(alpha: 0.1),
               colorBlendMode: BlendMode.overlay,
             ),
           ),
@@ -130,7 +132,7 @@ class _LoadingDotsState extends State<_LoadingDots> with SingleTickerProviderSta
                 width: 10,
                 height: 10,
                 decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(0.5 + (opacity * 0.5)),
+                  color: Colors.black.withValues(alpha: 0.5 + (opacity * 0.5)),
                   shape: BoxShape.circle,
                 ),
               ),

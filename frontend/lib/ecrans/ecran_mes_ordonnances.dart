@@ -1,4 +1,4 @@
-// lib/ecrans/ecran_mes_ordonnances.dart
+﻿// lib/ecrans/ecran_mes_ordonnances.dart
 //
 // Écran PATIENT — liste de ses ordonnances (UC08). Tape une carte pour le détail.
 // Bouton « Expliquer » : demande à l'IA d'expliquer l'ordonnance en langage simple.
@@ -12,7 +12,7 @@ import '../services/service_ia.dart';
 import 'ecran_detail_ordonnance.dart';
 
 class EcranMesOrdonnances extends StatefulWidget {
-  const EcranMesOrdonnances({Key? key}) : super(key: key);
+  const EcranMesOrdonnances({super.key});
 
   @override
   State<EcranMesOrdonnances> createState() => _EcranMesOrdonnancesState();
@@ -67,7 +67,7 @@ class _EcranMesOrdonnancesState extends State<EcranMesOrdonnances> {
             return ListView.separated(
               padding: const EdgeInsets.all(16),
               itemCount: liste.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 10),
+              separatorBuilder: (_, _) => const SizedBox(height: 10),
               itemBuilder: (_, i) => _carte(liste[i]),
             );
           },
@@ -197,7 +197,7 @@ class _FeuilleExplication extends StatelessWidget {
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
                               color: ConstantesApp.couleurAlerte
-                                  .withOpacity(0.12),
+                                  .withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: const Text(

@@ -14,6 +14,8 @@ pluginManagement {
         google()
         mavenCentral()
         gradlePluginPortal()
+        maven { url = uri("https://dl.google.com/dl/android/maven2") }
+        maven { url = uri("https://jcenter.bintray.com") }
     }
 }
 

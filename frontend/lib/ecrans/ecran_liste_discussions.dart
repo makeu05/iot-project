@@ -16,90 +16,101 @@ class _EcranListeDiscussionsState extends State<EcranListeDiscussions> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<FournisseurChat>(context, listen: false)
-          .chargerConversations();
+      Provider.of<FournisseurChat>(context, listen: false).chargerConversations();
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Consumer<FournisseurChat>(
-        builder: (context, chatProvider, _) {
-          if (chatProvider.estEnChargement) {
-            return const Center(child: CircularProgressIndicator());
-          }
+    final body = Consumer<FournisseurChat>(
+      builder: (context, chatProvider, _) {
+        if (chatProvider.estEnChargement) {
+          return const Center(child: CircularProgressIndicator());
+        }
 
-          final discussions = chatProvider.getApercusDiscussions();
+        final discussions = chatProvider.getApercusDiscussions();
 
-          if (discussions.isEmpty) {
-            return const Center(child: Text('Aucune discussion'));
-          }
+        if (discussions.isEmpty) {
+          return const Center(child: Text('Aucune discussion'));
+        }
 
-          return ListView.builder(
-            itemCount: discussions.length,
-            itemBuilder: (context, index) {
-              final discussion = discussions[index];
-              return ListTile(
-                leading: CircleAvatar(
-                  backgroundColor:
-                      ConstantesApp.couleurSecondaire.withOpacity(0.1),
-                  child: Text(
-                    (discussion['nom'] as String)[0].toUpperCase(),
-                    style: const TextStyle(
-                      color: ConstantesApp.couleurSecondaire,
-                      fontWeight: FontWeight.bold,
-                    ),
+        return ListView.builder(
+          itemCount: discussions.length,
+          itemBuilder: (context, index) {
+            final discussion = discussions[index];
+            return ListTile(
+              leading: CircleAvatar(
+                backgroundColor: ConstantesApp.couleurSecondaire.withValues(alpha: 0.1),
+                child: Text(
+                  (discussion['nom'] as String)[0].toUpperCase(),
+                  style: const TextStyle(
+                    color: ConstantesApp.couleurSecondaire,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
-                title: Row(
-                  children: [
-                    Text(
-                      discussion['nom'],
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    if (discussion['estEnLigne'] == true) ...[
-                      const SizedBox(width: 8),
-                      Container(
-                        width: 8,
-                        height: 8,
-                        decoration: const BoxDecoration(
-                          color: Colors.green,
-                          shape: BoxShape.circle,
-                        ),
+              ),
+              title: Row(
+                children: [
+                  Text(
+                    discussion['nom'],
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  if (discussion['estEnLigne'] == true) ...[
+                    const SizedBox(width: 8),
+                    Container(
+                      width: 8,
+                      height: 8,
+                      decoration: const BoxDecoration(
+                        color: Colors.green,
+                        shape: BoxShape.circle,
                       ),
-                    ],
+                    ),
                   ],
+                ],
+              ),
+              subtitle: Text(
+                discussion['dernierMessage'],
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: ConstantesApp.couleurTexteClair),
+              ),
+              trailing: Text(
+                discussion['heure'],
+                style: TextStyle(
+                  color: ConstantesApp.couleurTexteClair,
+                  fontSize: 12,
                 ),
-                subtitle: Text(
-                  discussion['dernierMessage'],
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: ConstantesApp.couleurTexteClair),
-                ),
-                trailing: Text(
-                  discussion['heure'],
-                  style: TextStyle(
-                    color: ConstantesApp.couleurTexteClair,
-                    fontSize: 12,
-                  ),
-                ),
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => EcranDetailDiscussion(
-                        discussionId: discussion['id'],
-                        nomContact: discussion['nom'],
-                      ),
+              ),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => EcranDetailDiscussion(
+                      discussionId: discussion['id'],
+                      nomContact: discussion['nom'],
                     ),
-                  );
-                },
-              );
-            },
-          );
-        },
+                  ),
+                );
+              },
+            );
+          },
+        );
+      },
+    );
+
+    // Si déjà dans un Scaffold (onglet patient), on retourne directement le body
+    if (Scaffold.maybeOf(context) != null) {
+      return SafeArea(child: body);
+    }
+
+    // Sinon (portail médecin), on ajoute notre propre Scaffold
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Messages'),
+        backgroundColor: ConstantesApp.couleurPrimaire,
+        foregroundColor: Colors.white,
       ),
+      body: body,
     );
   }
 }

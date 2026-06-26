@@ -8,6 +8,7 @@ import 'modeles/utilisateur.dart';
 import 'ecrans/ecran_connexion.dart';
 import 'ecrans/ecran_accueil_patient.dart';
 import 'ecrans/ecran_accueil_medecin.dart';
+import 'ecrans/ecran_accueil_admin.dart';
 import 'ecrans/ecran_inscription.dart';
 import 'ecrans/ecran_ouverture.dart';
 import 'package:intl/intl.dart';
@@ -50,13 +51,17 @@ class CamerHealthApp extends StatelessWidget {
             '/inscription': (context) => const EcranInscription(),
             '/accueil-patient': (context) => const EcranAccueilPatient(),
             '/accueil-medecin': (context) => const EcranAccueilMedecin(),
+            '/accueil-admin': (context) => const EcranAccueilAdmin(),
             '/accueil': (context) => Consumer<FournisseurAuth>(
               builder: (context, authProvider, _) {
                 if (authProvider.estConnecte) {
-                  if (authProvider.roleUtilisateur == RoleUtilisateur.patient) {
-                    return const EcranAccueilPatient();
-                  } else {
-                    return const EcranAccueilMedecin();
+                  switch (authProvider.roleUtilisateur) {
+                    case RoleUtilisateur.patient:
+                      return const EcranAccueilPatient();
+                    case RoleUtilisateur.medecin:
+                      return const EcranAccueilMedecin();
+                    case RoleUtilisateur.superAdmin:
+                      return const EcranAccueilAdmin();
                   }
                 }
                 return const EcranConnexion();

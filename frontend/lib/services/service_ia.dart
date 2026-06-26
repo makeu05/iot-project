@@ -68,7 +68,7 @@ class ServiceIa {
   }) async {
     final resp = await ServiceApi.post('/ai/doctor/draft-recommendation', {
       'patientId': patientId,
-      if (alertId != null) 'alertId': alertId,
+      'alertId': ?alertId,
     });
     if (resp['success'] != true) {
       throw Exception(resp['message'] ?? "Échec du brouillon IA");

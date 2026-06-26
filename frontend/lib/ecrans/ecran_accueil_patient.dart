@@ -1,4 +1,4 @@
-import 'package:camerhealth/widgets/barre_navigation_patient.dart';
+﻿import 'package:camerhealth/widgets/barre_navigation_patient.dart';
 import 'package:camerhealth/widgets/notification_icon.dart';
 import 'package:camerhealth/widgets/carte_donnees_vitales.dart';
 import 'package:flutter/material.dart';
@@ -16,6 +16,10 @@ import 'ecran_liste_discussions.dart';
 import 'ecran_liste_medecins.dart';
 import 'ecran_assistant_ia.dart';
 import 'ecran_mes_ordonnances.dart';
+import 'ecran_alertes.dart';
+import 'ecran_rendez_vous.dart';
+import 'ecran_seuils.dart';
+import '../services/service_api.dart';
 
 class EcranAccueilPatient extends StatefulWidget {
   const EcranAccueilPatient({super.key});
@@ -187,7 +191,7 @@ class _AccueilBodyState extends State<_AccueilBody> {
             borderRadius: BorderRadius.circular(16),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.1),
+                color: Colors.black.withValues(alpha: 0.1),
                 blurRadius: 8,
                 offset: const Offset(0, 2),
               ),
@@ -198,7 +202,7 @@ class _AccueilBodyState extends State<_AccueilBody> {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: ConstantesApp.couleurPrimaire.withOpacity(0.1),
+                  color: ConstantesApp.couleurPrimaire.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(
@@ -295,24 +299,58 @@ class _AccueilBodyState extends State<_AccueilBody> {
         ),
       ),
       _ServiceItem(
-  icon: Icons.receipt_long,
-  label: 'Ordonnances',
-  color: const Color(0xFF26A69A),
-  onTap: () => Navigator.push(
-    context,
-    MaterialPageRoute(builder: (_) => const EcranMesOrdonnances()),
-  ),
-),
+        icon: Icons.receipt_long,
+        label: 'Ordonnances',
+        color: const Color(0xFF26A69A),
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const EcranMesOrdonnances()),
+        ),
+      ),
+      _ServiceItem(
+        icon: Icons.notifications_active,
+        label: 'Alertes',
+        color: const Color(0xFFE53935),
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const EcranAlertes()),
+        ),
+      ),
+      _ServiceItem(
+        icon: Icons.calendar_today,
+        label: 'Rendez-vous',
+        color: const Color(0xFF8E24AA),
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const EcranRendezVous()),
+        ),
+      ),
+      _ServiceItem(
+        icon: Icons.tune,
+        label: 'Mes seuils',
+        color: const Color(0xFF00897B),
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const EcranSeuils()),
+        ),
+      ),
     ];
 
-    return GridView.count(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      crossAxisCount: 2,
-      mainAxisSpacing: 12,
-      crossAxisSpacing: 12,
-      childAspectRatio: 1.0,
-      children: services.map(_buildCarteService).toList(),
+    return Column(
+      children: [
+        GridView.count(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          crossAxisCount: 2,
+          mainAxisSpacing: 12,
+          crossAxisSpacing: 12,
+          childAspectRatio: 1.0,
+          children: services.map(_buildCarteService).toList(),
+        ),
+        const SizedBox(height: 16),
+        // ── Bouton SOS ──────────────────────────────────────────────────
+        _BoutonSos(),
+      ],
     );
   }
 
@@ -329,7 +367,7 @@ class _AccueilBodyState extends State<_AccueilBody> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: service.color.withOpacity(0.1),
+                  color: service.color.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(service.icon, color: service.color, size: 22),
@@ -366,4 +404,97 @@ class _ServiceItem {
     required this.color,
     required this.onTap,
   });
+}
+
+// ─── Bouton SOS ────────────────────────────────────────────────────────────
+
+class _BoutonSos extends StatefulWidget {
+  @override
+  State<_BoutonSos> createState() => _BoutonSosState();
+}
+
+class _BoutonSosState extends State<_BoutonSos> {
+  bool _envoi = false;
+
+  Future<void> _declencherSos() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('Alerte SOS'),
+        content: const Text(
+          'Voulez-vous vraiment déclencher une alerte d\'urgence ? '
+          'Votre médecin sera notifié immédiatement.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Annuler'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Confirmer SOS', style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true || !mounted) return;
+
+    setState(() => _envoi = true);
+    try {
+      final res = await ServiceApi.post('/alerts', {
+        'type': 'GENERAL',
+        'message': 'Alerte SOS déclenchée par le patient.',
+        'severity': 'CRITICAL',
+      });
+      if (!mounted) return;
+      if (res['success'] == true) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Alerte SOS envoyée. Votre médecin a été notifié.'),
+            backgroundColor: Colors.green,
+            duration: Duration(seconds: 4),
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(res['message'] ?? 'Erreur lors de l\'envoi'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Erreur réseau : $e'), backgroundColor: Colors.red),
+      );
+    } finally {
+      if (mounted) setState(() => _envoi = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      child: ElevatedButton.icon(
+        onPressed: _envoi ? null : _declencherSos,
+        icon: _envoi
+            ? const SizedBox(
+                width: 20, height: 20,
+                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+              )
+            : const Icon(Icons.sos, size: 28),
+        label: const Text('Urgence SOS', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Colors.red,
+          foregroundColor: Colors.white,
+          padding: const EdgeInsets.symmetric(vertical: 18),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          elevation: 4,
+        ),
+      ),
+    );
+  }
 }

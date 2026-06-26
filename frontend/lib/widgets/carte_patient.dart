@@ -1,4 +1,4 @@
-// lib/widgets/carte_patient.dart
+﻿// lib/widgets/carte_patient.dart
 
 import 'package:flutter/material.dart';
 
@@ -14,7 +14,7 @@ class CartePatient extends StatelessWidget {
   final VoidCallback? onDelete;
 
   const CartePatient({
-    Key? key,
+    super.key,
     required this.id,
     required this.nom,
     required this.prenom,
@@ -23,7 +23,7 @@ class CartePatient extends StatelessWidget {
     this.alertes = 0,
     this.onTap,
     this.onDelete,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -62,7 +62,7 @@ class CartePatient extends StatelessWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEA4335).withOpacity(0.12),
+                    color: const Color(0xFFEA4335).withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text('$alertes alerte${alertes > 1 ? 's' : ''}',

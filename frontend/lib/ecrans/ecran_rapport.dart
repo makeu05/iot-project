@@ -1,4 +1,4 @@
-// lib/ecrans/ecran_rapport.dart
+﻿// lib/ecrans/ecran_rapport.dart
 //
 // UC06 – Export rapport PDF des constantes vitales.
 // Charge les statistiques et l'historique depuis l'API, puis ouvre
@@ -260,7 +260,7 @@ class _EcranRapportState extends State<EcranRapport> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -274,7 +274,7 @@ class _EcranRapportState extends State<EcranRapport> {
               Container(
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: couleur.withOpacity(0.1),
+                  color: couleur.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Icon(icon, color: couleur, size: 16),
@@ -377,7 +377,7 @@ class _EcranRapportState extends State<EcranRapport> {
               leading: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: ConstantesApp.couleurPrimaire.withOpacity(0.1),
+                  color: ConstantesApp.couleurPrimaire.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Icon(
@@ -460,7 +460,7 @@ class _EcranRapportState extends State<EcranRapport> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: c.withOpacity(0.1),
+        color: c.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(label,

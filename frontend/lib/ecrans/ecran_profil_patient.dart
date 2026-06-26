@@ -1,4 +1,4 @@
-// lib/ecrans/ecran_profil_patient.dart
+﻿// lib/ecrans/ecran_profil_patient.dart
 //
 // Dossier patient — VUE MÉDECIN. Charge les vraies données (/patients/:id),
 // les dernières constantes, les antécédents et les ordonnances du patient.
@@ -198,7 +198,7 @@ class _EcranProfilPatientState extends State<EcranProfilPatient> {
                   fontWeight: FontWeight.bold)),
           if (sous.isNotEmpty)
             Text(sous,
-                style: TextStyle(color: Colors.white.withOpacity(0.85))),
+                style: TextStyle(color: Colors.white.withValues(alpha: 0.85))),
         ],
       ),
     );
@@ -302,7 +302,7 @@ class _EcranProfilPatientState extends State<EcranProfilPatient> {
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-                color: Colors.black.withOpacity(0.05),
+                color: Colors.black.withValues(alpha: 0.05),
                 blurRadius: 8,
                 offset: const Offset(0, 2)),
           ],
@@ -319,7 +319,7 @@ class _EcranProfilPatientState extends State<EcranProfilPatient> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-              color: couleur.withOpacity(0.1),
+              color: couleur.withValues(alpha: 0.1),
               blurRadius: 8,
               offset: const Offset(0, 2)),
         ],
@@ -345,7 +345,7 @@ class _EcranProfilPatientState extends State<EcranProfilPatient> {
         Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: couleur.withOpacity(0.1),
+            color: couleur.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Icon(icon, color: couleur, size: 18),
@@ -452,7 +452,7 @@ class _FeuilleSynthese extends StatelessWidget {
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
                               color:
-                                  ConstantesApp.couleurAlerte.withOpacity(0.12),
+                                  ConstantesApp.couleurAlerte.withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: const Text(

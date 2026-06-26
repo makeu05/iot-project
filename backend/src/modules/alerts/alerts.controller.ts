@@ -35,6 +35,17 @@ export const markAlertRead = async (req: Request, res: Response): Promise<void> 
   }
 };
 
+export const createSosAlert = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { userId } = req.user!;
+    const { message } = req.body;
+    const data = await alertsService.createSos(userId, message);
+    sendSuccess(res, data, 'Alerte SOS créée', 201);
+  } catch (error) {
+    sendError(res, (error as Error).message, 500);
+  }
+};
+
 export const markAllRead = async (req: Request, res: Response): Promise<void> => {
   try {
     const patient = await prisma.patient.findFirst({ where: { userId: req.user!.userId } });

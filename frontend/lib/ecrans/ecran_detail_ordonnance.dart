@@ -1,4 +1,4 @@
-// lib/ecrans/ecran_detail_ordonnance.dart
+﻿// lib/ecrans/ecran_detail_ordonnance.dart
 //
 // Détail d'une ordonnance + ouverture/téléchargement du PDF signé.
 // Dépendance : url_launcher: ^6.3.0
@@ -12,8 +12,8 @@ import '../modeles/ordonnance.dart';
 class EcranDetailOrdonnance extends StatelessWidget {
   final Ordonnance ordonnance;
 
-  const EcranDetailOrdonnance({Key? key, required this.ordonnance})
-      : super(key: key);
+  const EcranDetailOrdonnance({super.key, required this.ordonnance})
+     ;
 
   String? get _urlPdf {
     if (ordonnance.pdfUrl == null) return null;

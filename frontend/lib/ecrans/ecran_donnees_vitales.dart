@@ -1,4 +1,4 @@
-// lib/ecrans/ecran_donnees_vitales.dart
+﻿// lib/ecrans/ecran_donnees_vitales.dart
 //
 // Écran de collecte + visualisation des constantes vitales.
 //  - Au chargement : récupère la dernière mesure (GET /vitals/me/latest).
@@ -15,7 +15,7 @@ import '../widgets/carte_donnees_vitales.dart';
 import '../widgets/carte_donnees_statiques.dart';
 
 class EcranDonneesVitales extends StatefulWidget {
-  const EcranDonneesVitales({Key? key}) : super(key: key);
+  const EcranDonneesVitales({super.key});
 
   @override
   State<EcranDonneesVitales> createState() => _EcranDonneesVitalesState();
@@ -210,7 +210,7 @@ class _DialogMesure extends StatelessWidget {
           const SizedBox(height: 20),
           ValueListenableBuilder<double>(
             valueListenable: progression,
-            builder: (_, p, __) => Column(
+            builder: (_, p, _) => Column(
               children: [
                 LinearProgressIndicator(value: p),
                 const SizedBox(height: 8),

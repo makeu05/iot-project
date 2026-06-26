@@ -1,14 +1,15 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import '../modeles/specialisation.dart';
 import '../modeles/medecin.dart';
 import 'ecran_detail_medecin.dart';
+import 'ecran_detail_discussion.dart';
 
 /// Écran pour afficher les médecins d'une catégorie donnée
 
 class EcranMedecinsParCategorie extends StatelessWidget {
   final Specialisation specialisation;
 
-  const EcranMedecinsParCategorie({Key? key, required this.specialisation}) : super(key: key);
+  const EcranMedecinsParCategorie({super.key, required this.specialisation});
 
   @override
   Widget build(BuildContext context) {
@@ -77,10 +78,23 @@ class EcranMedecinsParCategorie extends StatelessWidget {
                         },
                         trailing: ElevatedButton(
                           onPressed: () {
-                            // TODO: Joindre le médecin
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text('Joindre ${medecin.nom}')),
-                            );
+                            if (medecin.userId.isNotEmpty) {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => EcranDetailDiscussion(
+                                    discussionId: medecin.userId,
+                                    nomContact: medecin.nom,
+                                  ),
+                                ),
+                              );
+                            } else {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text('Contact indisponible pour ${medecin.nom}'),
+                                ),
+                              );
+                            }
                           },
                           child: const Text('Joindre'),
                         ),

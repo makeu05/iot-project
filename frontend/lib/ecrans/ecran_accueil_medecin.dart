@@ -10,7 +10,7 @@ import '../widgets/barre_navigation_medecin.dart';
 import '../widgets/carte_patient.dart';
 import 'ecran_alertes.dart';
 import 'ecran_profil_patient.dart';
-import 'ecran_statistiques.dart';
+import 'ecran_rendez_vous_medecin.dart';
 import 'ecran_liste_discussions.dart';
 import 'ecran_compte.dart';
 
@@ -51,7 +51,7 @@ class _EcranAccueilMedecinState extends State<EcranAccueilMedecin> {
     }
     setState(() => _selectedIndex = index);
     final dest = switch (index) {
-      1 => const EcranStatistiques(),
+      1 => const EcranRendezVousMedecin(),
       2 => const EcranListeDiscussions(),
       3 => const EcranCompte(enRoute: true),
       _ => null,

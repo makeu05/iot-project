@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../modeles/utilisateur.dart';
 import '../fournisseurs/fournisseur_auth.dart';
@@ -131,35 +131,29 @@ class _EcranInscriptionState extends State<EcranInscription> {
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(
-                      child: RadioListTile<RoleUtilisateur>(
-                        title: const Text('Malade'),
-                        value: RoleUtilisateur.patient,
-                        groupValue: _roleSelectionne,
-                        onChanged: (value) {
-                          if (value != null) {
-                            setState(() => _roleSelectionne = value);
-                          }
-                        },
-                        contentPadding: EdgeInsets.zero,
+                RadioGroup<RoleUtilisateur>(
+                  groupValue: _roleSelectionne,
+                  onChanged: (value) {
+                    if (value != null) setState(() => _roleSelectionne = value);
+                  },
+                  child: Row(
+                    children: const [
+                      Expanded(
+                        child: RadioListTile<RoleUtilisateur>(
+                          title: Text('Malade'),
+                          value: RoleUtilisateur.patient,
+                          contentPadding: EdgeInsets.zero,
+                        ),
                       ),
-                    ),
-                    Expanded(
-                      child: RadioListTile<RoleUtilisateur>(
-                        title: const Text('Médecin'),
-                        value: RoleUtilisateur.medecin,
-                        groupValue: _roleSelectionne,
-                        onChanged: (value) {
-                          if (value != null) {
-                            setState(() => _roleSelectionne = value);
-                          }
-                        },
-                        contentPadding: EdgeInsets.zero,
+                      Expanded(
+                        child: RadioListTile<RoleUtilisateur>(
+                          title: Text('Médecin'),
+                          value: RoleUtilisateur.medecin,
+                          contentPadding: EdgeInsets.zero,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
 
                 const SizedBox(height: 24),
@@ -220,7 +214,7 @@ class _EcranInscriptionState extends State<EcranInscription> {
       label: Text(texte),
       style: OutlinedButton.styleFrom(
         padding: const EdgeInsets.symmetric(vertical: 12),
-        side: BorderSide(color: couleur.withOpacity(0.5)),
+        side: BorderSide(color: couleur.withValues(alpha: 0.5)),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),
     );

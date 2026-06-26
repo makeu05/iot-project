@@ -16,7 +16,7 @@ class ServiceOrdonnances {
       'patientId': patientId,
       if (diagnosis != null && diagnosis.isNotEmpty) 'diagnosis': diagnosis,
       if (notes != null && notes.isNotEmpty) 'notes': notes,
-      if (durationDays != null) 'durationDays': durationDays,
+      'durationDays': ?durationDays,
       'items': items.map((e) => e.toJson()).toList(),
     });
     if (resp['success'] != true) {

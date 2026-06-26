@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import '../constantes/constantes_app.dart';
 
 class BarreNavigationPatient extends StatefulWidget {
@@ -21,8 +21,8 @@ class _BarreNavigationPatientState extends State<BarreNavigationPatient> {
     return NavigationBar(
       selectedIndex: widget.selectedIndex,
       elevation: 8,
-      shadowColor: Colors.black.withOpacity(0.08),
-      indicatorColor: ConstantesApp.couleurPrimaire.withOpacity(0.12),
+      shadowColor: Colors.black.withValues(alpha: 0.08),
+      indicatorColor: ConstantesApp.couleurPrimaire.withValues(alpha: 0.12),
       labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
       onDestinationSelected: (index) {
         widget.onItemTapped(index);

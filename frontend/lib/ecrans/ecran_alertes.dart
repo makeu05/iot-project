@@ -1,4 +1,4 @@
-// lib/ecrans/ecran_alertes.dart
+﻿// lib/ecrans/ecran_alertes.dart
 //
 // Liste des alertes (Module 4).
 //  - Patient : ses alertes, tap pour marquer comme lue.
@@ -175,7 +175,7 @@ class _EcranAlertesState extends State<EcranAlertes> {
             return ListView.separated(
               padding: const EdgeInsets.all(16),
               itemCount: liste.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 10),
+              separatorBuilder: (_, _) => const SizedBox(height: 10),
               itemBuilder: (_, i) => _carte(liste[i]),
             );
           },
@@ -196,7 +196,7 @@ class _EcranAlertesState extends State<EcranAlertes> {
           border: Border(left: BorderSide(color: couleur, width: 5)),
           boxShadow: [
             BoxShadow(
-                color: Colors.black.withOpacity(0.05),
+                color: Colors.black.withValues(alpha: 0.05),
                 blurRadius: 6,
                 offset: const Offset(0, 2)),
           ],
@@ -257,7 +257,7 @@ class _EcranAlertesState extends State<EcranAlertes> {
   Widget _badge(String severity, Color couleur) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(
-          color: couleur.withOpacity(0.12),
+          color: couleur.withValues(alpha: 0.12),
           borderRadius: BorderRadius.circular(8),
         ),
         child: Text(_libelleSeverite(severity),

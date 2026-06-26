@@ -1,4 +1,4 @@
-// lib/ecrans/ecran_mes_recommandations.dart
+﻿// lib/ecrans/ecran_mes_recommandations.dart
 //
 // PATIENT — recommandations reçues des médecins (Module 4). Tap = marquer lue.
 
@@ -80,7 +80,7 @@ class _EcranMesRecommandationsState extends State<EcranMesRecommandations> {
             return ListView.separated(
               padding: const EdgeInsets.all(16),
               itemCount: liste.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 10),
+              separatorBuilder: (_, _) => const SizedBox(height: 10),
               itemBuilder: (_, i) {
                 final r = liste[i];
                 final date =
@@ -89,7 +89,7 @@ class _EcranMesRecommandationsState extends State<EcranMesRecommandations> {
                   child: ListTile(
                     leading: CircleAvatar(
                       backgroundColor:
-                          ConstantesApp.couleurSecondaire.withOpacity(0.15),
+                          ConstantesApp.couleurSecondaire.withValues(alpha: 0.15),
                       child: const Icon(Icons.medical_services,
                           color: ConstantesApp.couleurSecondaire),
                     ),

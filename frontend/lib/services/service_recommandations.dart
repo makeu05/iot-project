@@ -12,7 +12,7 @@ class ServiceRecommandations {
   }) async {
     final resp = await ServiceApi.post('/recommendations', {
       'patientId': patientId,
-      if (alertId != null) 'alertId': alertId,
+      'alertId': ?alertId,
       'message': message,
     });
     if (resp['success'] != true) {
