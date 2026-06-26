@@ -1,6 +1,7 @@
 enum RoleUtilisateur {
   patient,
   medecin,
+  superAdmin,
 }
 
 class Utilisateur {
@@ -40,6 +41,10 @@ class Utilisateur {
     switch ((json['role'] as String?)?.toUpperCase()) {
       case 'DOCTOR':
         role = RoleUtilisateur.medecin;
+        break;
+      case 'SUPER_ADMIN':
+      case 'ADMIN':
+        role = RoleUtilisateur.superAdmin;
         break;
       default:
         role = RoleUtilisateur.patient;
