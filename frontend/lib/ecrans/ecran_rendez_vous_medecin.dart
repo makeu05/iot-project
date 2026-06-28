@@ -33,12 +33,16 @@ class _EcranRendezVousMedecinState extends State<EcranRendezVousMedecin> {
   Future<void> _changerStatut(String id, String statut, {String? notes}) async {
     try {
       final body = <String, dynamic>{'status': statut};
-      if (notes != null) body['notes'] = notes;
+      if (notes != null && notes.isNotEmpty) body['notes'] = notes;
       final res = await ServiceApi.patch('/appointments/$id/status', body);
       if (!mounted) return;
       if (res['success'] == true) {
-        _snack(statut == 'CONFIRMED' ? 'Rendez-vous confirmé' : 'Rendez-vous annulé',
-            erreur: false);
+        final msg = statut == 'CONFIRMED'
+            ? 'Rendez-vous confirmé'
+            : statut == 'COMPLETED'
+                ? 'Consultation terminée — compte-rendu enregistré'
+                : 'Rendez-vous annulé';
+        _snack(msg, erreur: false);
         _charger();
       } else {
         _snack(res['message'] ?? 'Erreur', erreur: true);
@@ -71,6 +75,44 @@ class _EcranRendezVousMedecinState extends State<EcranRendezVousMedecin> {
       ),
     );
     if (ok == true) _changerStatut(id, action);
+  }
+
+  Future<void> _terminerAvecCompteRendu(String id) async {
+    final ctrl = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('Compte-rendu de consultation'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Résumé de la consultation (observations, traitements prescrits, suivi) :',
+                style: TextStyle(fontSize: 13, color: Colors.grey)),
+            const SizedBox(height: 12),
+            TextField(
+              controller: ctrl,
+              maxLines: 5,
+              decoration: const InputDecoration(
+                hintText: 'Ex : Tension 12/8, cœur régulier. Prescription Doliprane 1g. Revoir dans 2 semaines.',
+                border: OutlineInputBorder(),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Annuler')),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.blue, foregroundColor: Colors.white),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Terminer la consultation'),
+          ),
+        ],
+      ),
+    );
+    final notes = ctrl.text;
+    ctrl.dispose();
+    if (ok == true) _changerStatut(id, 'COMPLETED', notes: notes);
   }
 
   void _snack(String msg, {required bool erreur}) {
@@ -169,6 +211,7 @@ class _EcranRendezVousMedecinState extends State<EcranRendezVousMedecin> {
         : 'Patient';
     final statut = (rdv['status'] as String?) ?? 'PENDING';
     final raison = (rdv['reason'] as String?) ?? 'Consultation';
+    final notes = rdv['notes'] as String?;
     final dateStr = rdv['date'] as String?;
     String dateAff = 'Date à confirmer';
     if (dateStr != null) {
@@ -203,14 +246,12 @@ class _EcranRendezVousMedecinState extends State<EcranRendezVousMedecin> {
                           style: const TextStyle(
                               fontWeight: FontWeight.bold, fontSize: 15)),
                       Text(dateAff,
-                          style: const TextStyle(
-                              color: Colors.grey, fontSize: 12)),
+                          style: const TextStyle(color: Colors.grey, fontSize: 12)),
                     ],
                   ),
                 ),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
                     color: _statutCouleur(statut).withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(20),
@@ -225,6 +266,30 @@ class _EcranRendezVousMedecinState extends State<EcranRendezVousMedecin> {
             ),
             const SizedBox(height: 10),
             Text(raison, style: const TextStyle(fontSize: 14)),
+            // ── Compte-rendu affiché si disponible ──────────────────────
+            if (notes != null && notes.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: Colors.blue.withValues(alpha: 0.06),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: Colors.blue.withValues(alpha: 0.2)),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(Icons.description_outlined, size: 16, color: Colors.blue),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(notes,
+                          style: const TextStyle(fontSize: 13, color: Colors.black87)),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+            // ── Actions selon statut ─────────────────────────────────────
             if (avecActions) ...[
               const SizedBox(height: 12),
               Row(
@@ -237,8 +302,7 @@ class _EcranRendezVousMedecinState extends State<EcranRendezVousMedecin> {
                       style: OutlinedButton.styleFrom(
                         foregroundColor: Colors.red,
                         side: const BorderSide(color: Colors.red),
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10)),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
                     ),
                   ),
@@ -251,12 +315,27 @@ class _EcranRendezVousMedecinState extends State<EcranRendezVousMedecin> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.green,
                         foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10)),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
                     ),
                   ),
                 ],
+              ),
+            ] else if (statut == 'CONFIRMED') ...[
+              // RDV confirmé dans l'historique → bouton "Terminer + Compte-rendu"
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: () => _terminerAvecCompteRendu(id),
+                  icon: const Icon(Icons.task_alt, size: 18),
+                  label: const Text('Terminer + Compte-rendu'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.blue,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  ),
+                ),
               ),
             ],
           ],

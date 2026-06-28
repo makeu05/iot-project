@@ -51,3 +51,12 @@ export const getMyPatients = async (req: Request, res: Response): Promise<void> 
     sendError(res, (error as Error).message, 500);
   }
 };
+
+export const getMyDashboard = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const data = await doctorsService.getDashboard(req.user!.userId);
+    sendSuccess(res, data);
+  } catch (error) {
+    sendError(res, (error as Error).message, 500);
+  }
+};
